@@ -1,7 +1,7 @@
 # TalkJam — IchigoJam BASIC が「話す」音声発話ファームウェア
 
 M5Stack **Core2** / **M5AtomS3** で動く IJM5Stack 版 IchigoJam BASIC 1.4 に、
-**Koyori-TTS Nano による発話コマンド `TALK`** を追加したプロジェクトです。
+**[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano) による発話コマンド `TALK`** を追加したプロジェクトです。
 [micutil/IJM5Stack](https://github.com/micutil/IJM5Stack)
 （IchigoJam BASIC 1.4 互換 ＋ MicJack 内蔵）をベースに、
 BASIC プログラムから 1 行で音声発話できるようにしました。
@@ -55,6 +55,19 @@ TALK 0                   ' 音声利用条件を USB シリアルへ表示
 - 変換後のテキストは 1024 バイトまで。長文は 20 文字前後のチャンクに分割して発話します
 
 変換ルールなどの詳細は [docs/TALKJAM.md](docs/TALKJAM.md) を参照してください。
+
+## 🗣️ 音声合成エンジン — Koyori-TTS Nano
+
+- **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（開発: yossy）:
+  ESP32-S3 などのマイコン単体で動く軽量な日本語音声合成エンジン。ネット接続なしで
+  音声を合成できます（ブラウザでも試せます）。本リポジトリには
+  `ijm5stack/lib/KoyoriNano/` として同梱しています。
+- **話者: つくよみちゃん**（© Rei Yumesaki）:
+  音声モデル「つくよみちゃんモデル」を使用しています
+  （[つくよみちゃんコーパス](https://tyc.rei-yumesaki.net/material/corpus/)。
+  本プロジェクトは非公式です）。
+- ライセンス・利用条件の詳細は本 README 下部の「📄 ライセンス」および
+  `ijm5stack/lib/KoyoriNano/` 内の各ライセンス文書を参照してください。
 
 ## 🖥️ M5Stack Core2 版の詳細
 
@@ -154,9 +167,9 @@ g++ -std=c++17 -Wall -Wextra -Iijm5stack/src \
 | 対象 | ライセンス |
 | :--- | :--- |
 | ファームウェア / ソースコード（`IchigoJam_BASIC/`、`ijm5stack/`、`console/` ほか一式） | **MIT License**（[LICENSE](LICENSE)） |
-| 音声合成エンジン **Koyori-TTS Nano**（`ijm5stack/lib/KoyoriNano/` の src・mcu 等） | **Apache-2.0**（同梱の `LICENSE` / `NOTICE`）。技術解説は CC BY 4.0 |
-| 音声モデル（`ijm5stack/lib/KoyoriNano/models/`） | **Koyori Model License 1.0**（`models/LICENSE.md`） |
-| 音声利用条件・禁止事項 | `ijm5stack/lib/KoyoriNano/NOTICE.md` |
+| 音声合成エンジン **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（`ijm5stack/lib/KoyoriNano/` の src・mcu 等） | **[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)**（同梱の [`LICENSE`](ijm5stack/lib/KoyoriNano/LICENSE) / [`NOTICE`](ijm5stack/lib/KoyoriNano/NOTICE)）。技術解説は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 音声モデル（`ijm5stack/lib/KoyoriNano/models/`） | **Koyori Model License 1.0**（[`models/LICENSE.md`](ijm5stack/lib/KoyoriNano/models/LICENSE.md)） |
+| 音声利用条件・禁止事項 | [`NOTICE.md`](ijm5stack/lib/KoyoriNano/NOTICE.md)（[つくよみちゃんキャラクターライセンス](https://tyc.rei-yumesaki.net/about/terms/) 準拠） |
 | 使用ライブラリ | M5Unified / M5GFX（MIT）、Arduino-ESP32（LGPL-2.1 / Apache-2.0）等、各作者・プロジェクトのライセンスに従います |
 | ドキュメント・サンプル | ベースプロジェクトに準じ無償で利用・改変・再配布可（無保証・自己責任） |
 
@@ -166,10 +179,13 @@ Copyright (c) 2014-2024 the IchigoJam authors / Copyright (c) 2024-2026 micutil 
 また `IchigoJam_BASIC/screen.h` の一部は福野泰介氏の `screen.c` 由来で [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja) を適用しています。
 
 **音声について**:
-音声合成は **Koyori-TTS Nano**（開発: yossy）、話者は **つくよみちゃん**（© Rei Yumesaki、本プロジェクトは非公式）です。
+音声合成は **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（開発: yossy）、
+話者は **[つくよみちゃん](https://tyc.rei-yumesaki.net/)**（© Rei Yumesaki、本プロジェクトは非公式）です。
 生成音声を公開する場合は、クレジット表記（例: 「音声: Koyori-TTS Nano / yossy（つくよみちゃん）」）と
-`NOTICE.md` の禁止事項（人を批判・攻撃する目的での使用の禁止等、つくよみちゃんキャラクターライセンス準拠）に従ってください。
-商用利用・条件の詳細は `ijm5stack/lib/KoyoriNano/NOTICE.md` / `models/LICENSE.md` を参照してください。
+[`NOTICE.md`](ijm5stack/lib/KoyoriNano/NOTICE.md) の禁止事項（人を批判・攻撃する目的での使用の禁止等、
+つくよみちゃんキャラクターライセンス準拠）に従ってください。
+商用利用・条件の詳細は [`NOTICE.md`](ijm5stack/lib/KoyoriNano/NOTICE.md) /
+[`models/LICENSE.md`](ijm5stack/lib/KoyoriNano/models/LICENSE.md) を参照してください。
 
 **商標・非公式表記（Trademarks）**:
 

@@ -75,8 +75,8 @@ Atomic Echo Base 使用中は次の GPIO を音声用に予約します。
 
 ## 音声ライセンス
 
-- 音声合成: **Koyori-TTS Nano**（開発: yossy）
-- 話者: **つくよみちゃん**（© Rei Yumesaki、非公式プロジェクト）
+- 音声合成: **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（開発: yossy）
+- 話者: **つくよみちゃん**（© [Rei Yumesaki](https://tyc.rei-yumesaki.net/)、非公式プロジェクト）
 - 音声モデル・エンジンのライセンスと禁止事項は `ijm5stack/lib/KoyoriNano/` 内の
   `LICENSE`, `NOTICE`, `NOTICE.md`, `models/LICENSE.md`, `models/README.md` を参照してください。
 - 生成音声を公開する場合は、Koyori のクレジット表記条件に従ってください。

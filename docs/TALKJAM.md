@@ -2,7 +2,7 @@
 
 TalkJam は、M5AtomS3 と Atomic Echo Base を使った IchigoJam BASIC 互換機向けの
 音声発話ビルドです。IJM5Stack の BASIC に `TALK` コマンドを追加し、
-Koyori-TTS Nano でオフライン音声合成を行います。
+[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano) でオフライン音声合成を行います。
 
 > 関連ドキュメント: メイン [README.md](../README.md)（TalkJam・M5Stack Core2 版） ／
 > M5AtomS3 版 [README_TALKJAM.md](../README_TALKJAM.md) ／
