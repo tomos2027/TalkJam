@@ -7,6 +7,12 @@ M5Stack **Core2** / **M5AtomS3** で動く IJM5Stack 版 IchigoJam BASIC 1.4 に
 BASIC プログラムから 1 行で音声発話できるようにしました。
 音声合成は **完全オフライン（Wi-Fi 不要）** で動作します。
 
+音声合成エンジンは **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（開発: yossy）です。
+ESP32-S3 などのマイコン単体で動く軽量な日本語音声合成エンジンで、話者は **つくよみちゃん**
+（© Rei Yumesaki、本プロジェクトは非公式）の音声モデルを使用しています。
+エンジンは `ijm5stack/lib/KoyoriNano/` として同梱しており、ライセンス・利用条件は
+本 README 下部の「📄 ライセンス」を参照してください。
+
 > [!TIP]
 > **🚀 ブラウザだけで書き込み（Web インストーラ）**: [docs/index.html](docs/index.html) を開き、
 > 機種「M5Stack Core2」→ プログラム領域「**TALK 版（音声）**」を選択してください
