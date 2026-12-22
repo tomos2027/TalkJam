@@ -1,0 +1,8 @@
+.DS_Store
+ijm5stack/build/
+ijm5stack/.pio/
+*.o
+*.elf
+*.map
+release/ichigojam_m5_web_installer.zip
+release/IJM5Stack_web_installer.zip

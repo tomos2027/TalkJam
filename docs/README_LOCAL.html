@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack 1.4 ローカル Web インストーラ手順</title>
+  <link rel="icon" type="image/png" href="manuals/images/ijm5stack-icon-256.png" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 0 18px 48px;
+      color: #1e293b;
+      background: #f8fafc;
+      line-height: 1.7;
+    }
+    h1, h2 { color: #0f172a; }
+    h1 { font-size: 1.5rem; border-bottom: 2px solid #38bdf8; padding-bottom: 8px; }
+    .card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 18px 0;
+    }
+    code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+    a { color: #0284c7; }
+  </style>
+</head>
+<body>
+  <h1><img src="manuals/images/ijm5stack-logo-256.png" alt="IJM5Stack" style="height:38px;width:auto;vertical-align:middle;margin-right:8px;" />1.4 ローカル Web インストーラ</h1>
+  <div class="card">
+    <p>このフォルダ一式をそのまま展開し、お使いの OS に合わせて以下をダブルクリックしてください（<strong>Google Chrome</strong> または <strong>Microsoft Edge</strong> が必要です）。</p>
+    <ul>
+      <li><strong>macOS の場合</strong>: <code>open_local_installer.command</code><br />
+        <small>※ 初回実行時に「開発元を検証できないため開けません」と出た場合は、右クリック（Control+クリック）→「開く」から起動してください。</small>
+      </li>
+      <li><strong>Windows の場合</strong>: <code>open_local_installer.bat</code><br />
+        <small>※ Python が入っていなくても、Windows 標準の PowerShell でローカルサーバーを起動し、Chrome または Edge でインストーラを開きます。</small>
+      </li>
+    </ul>
+    <p>ブラウザが開いたら、<strong>機種・プログラムサイズ（1K / 4K）・外付け液晶（ILI9341）の有無</strong> を選んで <strong>CONNECT</strong> を押し、シリアルポートを選択して書き込んでください。</p>
+  </div>
+
+  <div class="card">
+    <h2>📚 同梱ドキュメント（マニュアル・サンプル）</h2>
+    <ul>
+      <li><a href="manuals/README.html">全体説明書（ピン配置・各種接続方法・4K 仕様）</a>（<a href="manuals/README.md">Markdown版</a>）</li>
+      <li><a href="manuals/SAMPLES.html">サンプルプログラム集</a>（<a href="manuals/SAMPLES.md">Markdown版</a>）</li>
+      <li><a href="manuals/MJRefer.html">MicJack コマンドリファレンス</a>（<a href="manuals/MJRefer.md">Markdown版</a>）</li>
+    </ul>
+  </div>
+</body>
+</html>

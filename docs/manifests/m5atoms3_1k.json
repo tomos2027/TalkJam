@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (1K) for M5AtomS3",
+  "version": "1.4-1K",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "../firmware/m5atoms3_1k_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

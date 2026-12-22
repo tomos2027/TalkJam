@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Cardputer-Adv",
+  "version": "1.4-4K-LCD",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "../firmware/m5cardputer_adv_4k_ili9341_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

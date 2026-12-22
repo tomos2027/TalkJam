@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IchigoJam-T (IC2 28P) → 外付け SPI 液晶 共通ベース基板</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;max-width:960px;margin:24px auto;padding:0 16px 48px;background:#0f172a;color:#f1f5f9;line-height:1.65;}
+h1,h2{color:#38bdf8;} a{color:#38bdf8;}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:18px 22px;margin:16px 0;}
+.warn{background:rgba(248,113,113,.14);border:2px solid #f87171;color:#fecaca;border-radius:10px;padding:14px 18px;margin:14px 0;}
+.flex{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;}
+img{max-width:390px;width:100%;border-radius:10px;border:1px solid #475569;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;} th,td{border:1px solid #334155;padding:6px 10px;text-align:left;} th{background:#0f172a;color:#38bdf8;}
+code{background:#0f172a;padding:2px 6px;border-radius:4px;color:#fde68a;}
+.btn{display:inline-block;background:#38bdf8;color:#0f172a;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;margin-top:8px;}
+</style></head><body>
+<p><a href="../index.html">← 変換基板一覧へ戻る</a></p>
+<h1>IchigoJam-T (IC2 28P) → 外付け SPI 液晶 共通ベース基板</h1>
+<p style="color:#94a3b8;">28P DIP 変換基板共通受口 / 8P SPI 液晶 (ILI9341 / ST7796 / ILI9488) + Grove I2C / 基板外形: 44.0 × 42.0 mm</p>
+<div class="warn"><strong>⚠️ 安全・電源注意（<code>J1</code> と <code>JP1</code>）</strong><ul style="margin:6px 0 0;padding-left:20px;">
+<li>液晶裏面 <code>J1</code> をハンダショート済み（3.3V 専用化）の場合：<strong><code>JP1</code> の <code>VCC-3V3</code> 側をジャンパ</strong>（外部 5V 端子は不要で 28P 側の 3.3V のみで動きます）。</li>
+<li>液晶裏面 <code>J1</code> 未ハンダ（5V レギュレータ経由）のまま使う場合：<strong><code>JP1</code> の <code>5V-VCC</code> 側をジャンパ</strong> し、右下の外部 5V 入力（<code>5V / G</code>）へ USB 等の 5V を供給してください（28P ソケットには 5V ピンがないため）。</li>
+<li>液晶の <code>LED</code>（バックライト）端子は基板上で常に <strong><code>3.3V</code> 直結</strong> 済みです。</li>
+</ul></div>
+<div class="card flex">
+  <div><h2>基板図（表:赤 / 裏:青）</h2><img src="preview.png" alt="PCB Preview">
+  <p><a class="btn" href="ext_lcd_base_gerber.zip" download>ガーバーZIPをダウンロード (ext_lcd_base_gerber.zip)</a></p>
+  <p style="font-size:.82rem;color:#94a3b8;">DRC 最小クリアランス: パッド間 1.090 mm / 配線-パッド間 0.395 mm / 配線間 0.970 mm</p></div>
+  <div style="flex:1;min-width:280px;"><h2>ネット接続表</h2>
+  <table><tr><th>SPI 液晶 (8P)</th><th>ベース基板配線</th><th>IchigoJam-T (IC2 28P)</th></tr>
+  <tr><td>1: <code>VCC</code></td><td><code>JP1</code> 中央（<code>3V3</code> または <code>5V_EXT</code> 選択）</td><td>Pin 7/21 (<code>3V3</code>) または 外部 <code>5V</code></td></tr>
+  <tr><td>2: <code>GND</code></td><td><code>GND</code></td><td>Pin 8, 22 (<code>GND</code>)</td></tr>
+  <tr><td>3: <code>CS</code></td><td><code>OUT4_CS</code></td><td>Pin 12 (<code>OUT4</code>)</td></tr>
+  <tr><td>4: <code>RST</code></td><td><code>OUT5_RST</code></td><td>Pin 18 (<code>OUT5</code>)</td></tr>
+  <tr><td>5: <code>DC</code></td><td><code>OUT3_DC</code></td><td>Pin 11 (<code>OUT3</code>)</td></tr>
+  <tr><td>6: <code>MOSI</code></td><td><code>OUT2_MOSI</code></td><td>Pin 10 (<code>OUT2</code>)</td></tr>
+  <tr><td>7: <code>SCK</code></td><td><code>OUT1_SCK</code></td><td>Pin 9 (<code>OUT1</code>)</td></tr>
+  <tr><td>8: <code>LED</code></td><td><code>3V3</code>（常時 3.3V 固定）</td><td>Pin 7, 21 (<code>3V3</code>)</td></tr>
+  </table>
+  <h3>使い方（ファームウェア設定）</h3><ul>
+  <li>各機種の IchigoJam-T 変換基板（28P DIP）を左側の <code>IJ-T 28P</code> ソケットへ挿し、右側の <code>SPI LCD 8P</code> へ液晶モジュールを挿します。</li>
+  <li>外付け液晶対応ファーム（<code>*_ili9341</code>）で <strong><code>?"MJ EXTLCDPIN OUT"</code></strong> を 1 回実行すると（NVS 保存）、以後 <code>OUT1..5</code> を使って全機種共通でこのベース基板から液晶表示できます（Atom Lite / AtomS3 は初期設定のまま一致しています）。</li>
+  <li>下側の <code>I2C</code>（4P: <code>G / 3V3 / SDA(Pin5) / SCL(Pin27)</code>）から CardKB 等を接続できます。</li>
+  </ul></div>
+</div>
+<div style="margin-top:18px;padding:14px 18px;background:#1e293b;border:1px solid #ef4444;border-radius:10px;color:#e2e8f0;font-size:.9rem;">
+  <strong style="color:#fca5a5;">⚠️ 免責事項（発注・製作前の確認）</strong>
+  <p style="margin:6px 0 0;">本ガーバーデータ・配線図は参考設計データです。基板メーカーへ発注する際は、<strong>必ず事前にご自身でガーバービューワー等でピン配列・外形・穴径・配線をご確認のうえ発注してください</strong>。データの不備・製造不良・実装ミス・誤配線（3.3V 専用・5V 厳禁）等による破損や損害について、開発者は一切の責任を負いません（無保証・自己責任 / MIT License 準拠）。</p>
+</div>
+</body></html>

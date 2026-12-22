@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 TALK (Koyori-TTS Nano) for M5Stack Core2",
+  "version": "1.4-TALK",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "../firmware/m5stack_core2_talk_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (1K) for Generic ESP32",
+  "version": "1.4-1K",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "../firmware/generic_esp32_1k_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

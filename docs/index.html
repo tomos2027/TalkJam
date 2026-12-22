@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack 1.4 — Web Installer</title>
+  <link rel="icon" type="image/png" href="manuals/images/ijm5stack-icon-256.png" />
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --warn: #fbbf24;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      letter-spacing: 0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      appearance: none;
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+    .opt-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .opt-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .opt-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+    .opt-icon {
+      height: 22px;
+      width: auto;
+      flex: none;
+    }
+    .opt-desc {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .summary-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+    .summary-box strong {
+      color: var(--accent);
+    }
+    .install-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+    esp-web-install-button::part(button) {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+    .dl-link {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--muted);
+    }
+    .dl-link:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+    .notice {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .info-box {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .info-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+      color: var(--accent);
+    }
+    .hidden { display: none; }
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="file-proto-warn" class="notice hidden" style="margin-bottom: 16px; border-color: #f87171; background: rgba(248, 113, 113, 0.15); color: #fecaca;">
+      <strong>⚠️ ローカルファイル（<code>file://</code>）として開かれています</strong><br />
+      ブラウザのセキュリティ制限（CORS）により、<code>file://</code> からはマニフェスト（<code>.json</code>）を読み込めず <code>Failed to download manifest</code> エラーになります。<br />
+      <code>docs/</code> フォルダで <code>python3 -m http.server 8080</code> を起動し、Chrome / Edge で <code>http://localhost:8080</code> を開くか、GitHub Pages 上からご利用ください。
+    </div>
+    <header>
+      <h1><img src="manuals/images/ijm5stack-logo-white-256.png" alt="IJM5Stack" style="height:52px;width:auto;vertical-align:middle;" /> <span style="font-size:1.3rem;vertical-align:middle;color:var(--accent);">1.4</span></h1>
+      <p>IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
+      <p style="margin-top:4px;font-size:0.9rem;">＊ここ（要：Google Chrome または Microsoft Edge）でファームを書き込めます</p>
+    </header>
+
+    <div class="card">
+      <div class="step-title">STEP 1. 機種を選択</div>
+      <div class="grid" id="board-grid">
+        <button class="opt-btn selected" data-board="m5stack_core">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack Core</span>
+          <span class="opt-desc">ESP32 / 320×240 内蔵LCD / スピーカー</span>
+        </button>
+        <button class="opt-btn" data-board="m5stack_core2">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack Core2</span>
+          <span class="opt-desc">ESP32 / 320×240 LCD / タッチBtn / I2S音声</span>
+        </button>
+        <button class="opt-btn" data-board="m5stack_cores3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack CoreS3</span>
+          <span class="opt-desc">ESP32-S3 / 320×240 LCD / タッチBtn / 音声</span>
+        </button>
+        <button class="opt-btn" data-board="m5stickc">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC (無印)</span>
+          <span class="opt-desc">ESP32 / 0.96" LCD / 赤LED / HAT対応</span>
+        </button>
+        <button class="opt-btn" data-board="m5stickc_plus">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC Plus</span>
+          <span class="opt-desc">ESP32 / 1.14" LCD / ブザー / 赤LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stickc_plus2">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC Plus2</span>
+          <span class="opt-desc">ESP32 / 1.14" 135×240 LCD / ブザー</span>
+        </button>
+        <button class="opt-btn" data-board="m5stick_s3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickS3</span>
+          <span class="opt-desc">ESP32-S3 / 1.14" IPS / ES8311音声</span>
+        </button>
+        <button class="opt-btn" data-board="m5atom">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5Atom Lite / Matrix</span>
+          <span class="opt-desc">ESP32 / SK6812 (1個 / 5×5) / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5atom_echo">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5Atom Echo</span>
+          <span class="opt-desc">ESP32 / 内蔵I2Sスピーカー / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5atoms3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5AtomS3</span>
+          <span class="opt-desc">ESP32-S3 / 0.85" 128×128 LCD / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_pico">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp Pico</span>
+          <span class="opt-desc">ESP32 / 外付けUART / 超小型</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_c3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp C3 (初代)</span>
+          <span class="opt-desc">ESP32-C3 / USB-UART / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_c3u">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp C3U</span>
+          <span class="opt-desc">ESP32-C3 / USB-CDC / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_s3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5StampS3</span>
+          <span class="opt-desc">ESP32-S3 / コンパクト / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5cardputer">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/cardputer-color-128.png" alt="" />M5Cardputer</span>
+          <span class="opt-desc">初代 V1.0/V1.1 / 240×135 LCD / KB</span>
+        </button>
+        <button class="opt-btn" data-board="m5cardputer_adv">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/cardputer-color-128.png" alt="" />M5Cardputer-Adv</span>
+          <span class="opt-desc">14P 拡張端子 / I2C KB / 240×135 LCD</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32">
+          <span class="opt-name">🔌 汎用 ESP32</span>
+          <span class="opt-desc">WROOM-32 / DevKitC (UART0)</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32c3">
+          <span class="opt-name">🔌 汎用 ESP32-C3</span>
+          <span class="opt-desc">SuperMini / XIAO / DevKitM (USB-CDC)</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32s3">
+          <span class="opt-name">🔌 汎用 ESP32-S3</span>
+          <span class="opt-desc">DevKitC-1 等 (USB-CDC / RGB G48)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-title">STEP 2. プログラム領域サイズを選択</div>
+      <div class="grid" id="mem-grid">
+        <button class="opt-btn selected" data-mem="1k">
+          <span class="opt-name">1K 版（標準）</span>
+          <span class="opt-desc">プログラム 1024B / 配列 [0..101] / NVS保存</span>
+        </button>
+        <button class="opt-btn" data-mem="4k">
+          <span class="opt-name">4K 版（拡張）</span>
+          <span class="opt-desc">プログラム 4096B / 配列 [0..1023] / SPIFFS保存</span>
+        </button>
+        <button class="opt-btn hidden" data-mem="talk" id="btn-talk">
+          <span class="opt-name">TALK 版（音声）</span>
+          <span class="opt-desc">Koyori-TTS Nano 内蔵 / TALK コマンドで発話</span>
+        </button>
+      </div>
+      <div id="talk-note" class="notice hidden">
+        ※ TALK 版は M5Stack Core2 のみに対応しています（本体スピーカーから発話、追加配線不要）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-title">STEP 3. 外付け液晶（ILI9341 SPI 320×240）対応を選択</div>
+      <div class="grid" id="lcd-grid">
+        <button class="opt-btn selected" data-lcd="none">
+          <span class="opt-name">なし（通常版）</span>
+          <span class="opt-desc">本体 LCD またはシリアル / Webモニター出力</span>
+        </button>
+        <button class="opt-btn" data-lcd="ili9341" id="btn-ili9341">
+          <span class="opt-name">あり（外付け ILI9341）</span>
+          <span class="opt-desc">外部 SPI 320×240 カラー液晶へ出力</span>
+        </button>
+      </div>
+      <div id="no-ili-note" class="notice hidden">
+        ※ 初代 M5Cardputer は外部ピンが Grove 2ピンのみのため、外付け ILI9341 には対応していません。
+      </div>
+      <div id="talk-ili-note" class="notice hidden">
+        ※ TALK 版はスピーカー用 DAC ピン（G25）を音声に予約するため、外付け ILI9341（DC=G25）とは併用できません。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-title">STEP 4. 書き込みを実行</div>
+      <div class="summary-box">
+        選択中のファームウェア: <strong id="selected-label">-</strong><br />
+        <span style="color: var(--muted); font-size: 0.82rem;">Manifest: <code id="selected-manifest">-</code></span>
+      </div>
+
+      <div class="install-row">
+        <esp-web-install-button id="install-btn" manifest="manifests/m5stack_core_1k.json"></esp-web-install-button>
+        <a id="bin-download" class="dl-link" href="firmware/m5stack_core_1k_merged.bin" download>結合バイナリ (.bin) をダウンロード</a>
+      </div>
+      <div style="margin-top:10px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;">
+          <input type="checkbox" id="keep-nvs" checked style="width:16px;height:16px;accent-color:var(--accent);" />
+          <span><strong>Wi-Fi / BLE 設定を残す</strong>（NVS 領域 <code>0x9000-0xDFFF</code> を保護してアップデート）</span>
+        </label>
+        <div id="nvs-status" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
+      </div>
+
+      <div id="boot-guide" class="notice"></div>
+
+      <div id="ili-wiring" class="info-box hidden" style="margin-top: 14px;">
+        <strong>外付け ILI9341 配線表（SPI）</strong>
+        <table id="wiring-table"></table>
+      </div>
+      <div class="notice" style="margin-top: 14px; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fecaca;">
+        <strong>⚠️ 破損注意：GPIO・外部接続はすべて 3.3V 専用（5V 直結厳禁）</strong><br />
+        ESP32 / ESP32-S3 の GPIO には 5V 耐性がありません。外付け ILI9341（<code>VCC</code> / <code>LED</code>）・センサー・<code>IN</code> / <code>ANA</code> / <code>UART</code> には <strong>必ず 3.3V</strong> で接続してください（Grove の赤線は 5V のため、市販 5V 専用センサーの直結は破損の原因になります）。
+      </div>
+    </div>
+
+    <div class="card info-box">
+      <strong>💡 使い方のヒント</strong>
+      <ul>
+        <li>Google Chrome または Microsoft Edge で開いてください（Safari / Firefox は Web Serial 非対応）。</li>
+        <li>4K 版では <code>SAVE 0〜9</code> / <code>LOAD 0〜9</code> の保存先が内蔵 SPIFFS になります（初回保存時のみフォーマットのため数秒かかります）。</li>
+        <li>書き込みが 100% 完了すると最初のメニュー画面（Install / Logs &amp; Console 等）に戻ります。そのまま右上の <code>×</code> で閉じて問題ありません（<code>Logs &amp; Console</code> からシリアル確認も可能です）。</li>
+        <li>シリアル接続は <code>115200 bps</code>（NL/CR 両対応）です。</li>
+      </ul>
+    </div>
+
+    <div class="card info-box">
+      <strong>📚 同梱ドキュメント（マニュアル・サンプル）</strong>
+      <ul>
+        <li><a href="manuals/README.html" target="_blank" style="color: var(--accent);">全体説明書（ピン配置・各種接続方法・4K 仕様）</a>（<a href="manuals/README.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
+        <li><a href="manuals/SAMPLES.html" target="_blank" style="color: var(--accent);">サンプルプログラム集</a>（<a href="manuals/SAMPLES.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
+        <li><a href="manuals/MJRefer.html" target="_blank" style="color: var(--accent);">MicJack コマンドリファレンス</a>（<a href="manuals/MJRefer.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
+        <li><a href="pcb/index.html" target="_blank" style="color: var(--accent);">M5Stack / ESP32 → IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）</a></li>
+        <li><a href="README_LOCAL.html" target="_blank" style="color: var(--accent);">ローカル Web インストーラ手順</a>（<a href="README_LOCAL.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
+      </ul>
+    </div>
+
+    <div class="card info-box" style="border-color: rgba(248, 113, 113, 0.35);">
+      <strong>📄 ライセンス・免責事項（ご利用前に必ずお読みください）</strong>
+      <ul>
+        <li><strong>ライセンス</strong>: 本ファームウェア（<strong>IJM5Stack</strong>）は <a href="https://github.com/IchigoJam/ichigojam-firm" target="_blank" style="color: var(--accent);">IchigoJam/ichigojam-firm</a> のライセンスを継承し、<strong>MIT License</strong> で公開しています。なお、<code>IchigoJam_BASIC/screen.h</code> の一部は福野泰介氏（@taisukef, <a href="http://fukuno.jig.jp/" target="_blank" style="color: var(--accent);">http://fukuno.jig.jp/</a>）の <code>screen.c</code> 由来であり、<a href="http://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja" target="_blank" style="color: var(--accent);">CC BY-NC-SA 4.0</a> のもとで利用しています。内蔵ライブラリ（MicJack / M5Unified / M5GFX / LovyanGFX / NimBLE-Arduino / Arduino-ESP32 等）は各作者のライセンスに従います。</li>
+        <li><strong>商標・非公式について</strong>: 「IchigoJam」は株式会社jig.jpの登録商標です。「M5Stack」「M5Stick」「M5Atom」「M5Stamp」「Cardputer」等は M5Stack Technology Co., Ltd. の商標または製品名です。本プロジェクトはコミュニティによる非公式の移植・互換ファームウェアであり、各社の公式製品ではありません。</li>
+        <li><strong>生成 AI の利用について</strong>: 本プロジェクトのファームウェア・Web インストーラ・ドキュメント・サンプルプログラム等の開発・作成には生成 AI を利用しています。</li>
+        <li><strong>無保証・自己責任</strong>: 本ファームウェアの書き込み・実行、サンプルプログラムの利用、GPIO 配線（<strong>3.3V 専用・5V 厳禁</strong>）、および変換基板ガーバーデータの発注・製作によって生じた機器の破損・データ消失・損害等について、開発者および関係者は一切の責任を負いません。各自の責任においてご利用ください。</li>
+      </ul>
+    </div>
+
+    <footer>
+      <a href="https://github.com/micutil/IJM5Stack" target="_blank" rel="noopener">GitHub: micutil/IJM5Stack</a>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      board: "m5stack_core",
+      mem: "1k",
+      lcd: "none"
+    };
+
+    const BOARD_NAMES = {
+      m5stack_core: "M5Stack Core",
+      m5stamp_s3: "M5StampS3",
+      m5cardputer: "M5Cardputer",
+      m5cardputer_adv: "M5Cardputer-Adv",
+      m5stickc_plus2: "M5StickC Plus2",
+      m5stick_s3: "M5StickS3",
+      m5stack_core2: "M5Stack Core2",
+      m5stack_cores3: "M5Stack CoreS3",
+      m5atom_echo: "M5Atom Echo",
+      m5stickc_plus: "M5StickC Plus",
+      m5stickc: "M5StickC (無印)",
+      m5atom: "M5Atom Lite / Matrix",
+      m5atoms3: "M5AtomS3",
+      m5stamp_c3u: "M5Stamp C3U",
+      m5stamp_c3: "M5Stamp C3 (初代)",
+      m5stamp_pico: "M5Stamp Pico",
+      generic_esp32: "汎用 ESP32",
+      generic_esp32c3: "汎用 ESP32-C3",
+      generic_esp32s3: "汎用 ESP32-S3"
+    };
+
+    const BOOT_GUIDES = {
+      m5stack_core: "M5Stack Core は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stamp_s3: "M5StampS3 / Cardputer 系で接続できない場合は、本体の G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
+      m5cardputer: "M5Cardputer は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
+      m5cardputer_adv: "M5Cardputer-Adv は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
+      m5stickc_plus2: "M5StickC Plus2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stick_s3: "M5StickS3 で接続できない場合は、本体の G0（または側面ボタン）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は再起動してください。",
+      m5stack_core2: "M5Stack Core2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stack_cores3: "M5Stack CoreS3 で接続できない場合は、リセットボタンを長押し（緑LED点灯＝ダウンロードモード）してから USB-C 接続して実行してください。",
+      m5atom_echo: "M5Atom Echo は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stickc_plus: "M5StickC Plus は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stickc: "M5StickC（無印）は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5atom: "M5Atom Lite / Matrix は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5atoms3: "M5AtomS3 で接続できない場合は、側面リセットボタンを長押し（緑LED点灯）してから USB-C 接続して実行してください。",
+      m5stamp_c3u: "M5Stamp C3U で接続できない場合は、中央ボタン（G9）を押しながら USB-C を挿してダウンロードモードにして実行してください。",
+      m5stamp_c3: "M5Stamp C3（初代）は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stamp_pico: "M5Stamp Pico は外付け USB-UART 変換器（3.3V）を G1/G3/GND/3V3 に接続し、G0 を GND に落として起動して書き込んでください。",
+      generic_esp32: "汎用 ESP32（DevKitC 等）は USB 接続して「INSTALL」を押してください。書き込めない場合は BOOT ボタン（G0）を押しながら実行してください。",
+      generic_esp32c3: "汎用 ESP32-C3（SuperMini / XIAO 等）で接続できない場合は、BOOT ボタン（G9）を押しながら USB-C を挿して書き込みモードにしてから実行してください（完了後は抜き差しで再起動）。",
+      generic_esp32s3: "汎用 ESP32-S3（DevKitC-1 等）で接続できない場合は、BOOT ボタン（G0）を押しながら USB-C を挿して書き込みモードにしてから実行してください（完了後は抜き差しで再起動）。"
+    };
+
+    const WIRING = {
+      m5stack_core: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
+        ["MOSI (SDI)", "G23"], ["DC (RS)", "G26"], ["CS", "G5"], ["RST", "G13"]
+      ],
+      m5stamp_s3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G7"],
+        ["MOSI (SDI)", "G9"], ["DC (RS)", "G5"], ["CS", "G11"], ["RST", "G3"]
+      ],
+      m5cardputer_adv: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G13"], ["RST", "G15"]
+      ],
+      m5stickc_plus2: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5stick_s3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stack_core2: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G19"],
+        ["MOSI (SDI)", "G27"], ["DC (RS)", "G25"], ["CS", "G26"], ["RST", "G13"]
+      ],
+      m5stack_cores3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G5"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G9"]
+      ],
+      m5stickc_plus: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5stickc: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5atom: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G22"],
+        ["MOSI (SDI)", "G19"], ["DC (RS)", "G23"], ["CS", "G33"], ["RST", "G21"]
+      ],
+      m5atoms3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G5"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G38"]
+      ],
+      m5stamp_c3u: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stamp_c3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stamp_pico: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
+        ["MOSI (SDI)", "G26"], ["DC (RS)", "G21"], ["CS", "G22"], ["RST", "G25"]
+      ],
+      generic_esp32: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
+        ["MOSI (SDI)", "G23"], ["DC (RS)", "G27"], ["CS", "G5"], ["RST", "G33"]
+      ],
+      generic_esp32c3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      generic_esp32s3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G12"],
+        ["MOSI (SDI)", "G11"], ["DC (RS)", "G13"], ["CS", "G10"], ["RST", "G14"]
+      ]
+    };
+
+    function updateUI() {
+      const iliBtn = document.getElementById("btn-ili9341");
+      const noIliNote = document.getElementById("no-ili-note");
+      const talkBtn = document.getElementById("btn-talk");
+      const talkNote = document.getElementById("talk-note");
+      const talkIliNote = document.getElementById("talk-ili-note");
+      const talkAvail = (state.board === "m5stack_core2");
+
+      talkBtn.classList.toggle("hidden", !talkAvail);
+      talkBtn.disabled = !talkAvail;
+      talkNote.classList.toggle("hidden", talkAvail);
+      if (!talkAvail && state.mem === "talk") {
+        state.mem = "1k";
+      }
+      const talkMem = state.mem === "talk";
+
+      if (state.board === "m5cardputer" || state.board === "m5atom_echo" || talkMem) {
+        iliBtn.disabled = true;
+        noIliNote.classList.toggle("hidden", talkMem);
+        talkIliNote.classList.toggle("hidden", !talkMem);
+        if (state.lcd === "ili9341") {
+          state.lcd = "none";
+        }
+      } else {
+        iliBtn.disabled = false;
+        noIliNote.classList.add("hidden");
+        talkIliNote.classList.add("hidden");
+      }
+
+      document.querySelectorAll("#board-grid .opt-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.board === state.board);
+      });
+      document.querySelectorAll("#mem-grid .opt-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.mem === state.mem);
+      });
+      document.querySelectorAll("#lcd-grid .opt-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.lcd === state.lcd);
+      });
+
+      const id = `${state.board}_${state.mem}${state.lcd === "ili9341" ? "_ili9341" : ""}`;
+      const manifest = `manifests/${id}.json`;
+      const binPath = `firmware/${id}_merged.bin`;
+
+      const memLabel = state.mem === "talk" ? "TALK 版（Koyori-TTS 音声）" : state.mem === "4k" ? "4K 拡張版" : "1K 標準版";
+      const lcdLabel = state.lcd === "ili9341" ? " + 外付け ILI9341" : "";
+      document.getElementById("selected-label").textContent = `${BOARD_NAMES[state.board]} / ${memLabel}${lcdLabel}`;
+      document.getElementById("selected-manifest").textContent = manifest;
+      applyManifestWithNvsOption(manifest);
+      document.getElementById("bin-download").setAttribute("href", binPath);
+      document.getElementById("boot-guide").textContent = BOOT_GUIDES[state.board];
+
+      const wiringBox = document.getElementById("ili-wiring");
+      const wiringTable = document.getElementById("wiring-table");
+      if (state.lcd === "ili9341" && WIRING[state.board]) {
+        wiringBox.classList.remove("hidden");
+        wiringTable.innerHTML = "<tr><th>ILI9341 ピン</th><th>本体ピン</th></tr>" +
+          WIRING[state.board].map(([k, v]) => `<tr><td>${k}</td><td><code>${v}</code></td></tr>`).join("");
+      } else {
+        wiringBox.classList.add("hidden");
+      }
+    }
+
+    document.querySelectorAll("#board-grid .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.board = btn.dataset.board;
+        updateUI();
+      });
+    });
+    document.querySelectorAll("#mem-grid .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mem = btn.dataset.mem;
+        updateUI();
+      });
+    });
+    document.querySelectorAll("#lcd-grid .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!btn.disabled) {
+          state.lcd = btn.dataset.lcd;
+          updateUI();
+        }
+      });
+    });
+
+    const keepNvsEl = document.getElementById("keep-nvs");
+    const nvsStatusEl = document.getElementById("nvs-status");
+    let activeBlobUrls = [];
+    let nvsReqSeq = 0;
+
+    function revokeNvsBlobs() {
+      activeBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      activeBlobUrls = [];
+    }
+
+    async function applyManifestWithNvsOption(manifestPath) {
+      const seq = ++nvsReqSeq;
+      const inst = document.getElementById("install-btn");
+      if (!keepNvsEl || !keepNvsEl.checked) {
+        revokeNvsBlobs();
+        inst.setAttribute("manifest", manifestPath);
+        if (nvsStatusEl) nvsStatusEl.textContent = "初期化モード: NVS 設定領域も含めて丸ごと書き込みます";
+        return;
+      }
+      if (nvsStatusEl) nvsStatusEl.textContent = "NVS 保護用マニフェストを準備中...";
+      try {
+        const mRes = await fetch(manifestPath);
+        const manifest = await mRes.json();
+        const binRel = manifest.builds[0].parts[0].path;
+        const binUrl = new URL(binRel, new URL(manifestPath, location.href)).href;
+        const bRes = await fetch(binUrl);
+        const buf = await bRes.arrayBuffer();
+        if (seq !== nvsReqSeq) return;
+
+        revokeNvsBlobs();
+        const bootOff = (manifest.builds[0].chipFamily === "ESP32") ? 0x1000 : 0x0;
+        const part1Url = URL.createObjectURL(new Blob([buf.slice(bootOff, 0x9000)], { type: "application/octet-stream" }));
+        const part2Url = URL.createObjectURL(new Blob([buf.slice(0xe000)], { type: "application/octet-stream" }));
+        const dynManifest = {
+          name: manifest.name,
+          version: manifest.version,
+          new_install_prompt_erase: false,
+          builds: [{
+            chipFamily: manifest.builds[0].chipFamily,
+            parts: [
+              { path: part1Url, offset: bootOff },
+              { path: part2Url, offset: 0xe000 }
+            ]
+          }]
+        };
+        const dynUrl = URL.createObjectURL(new Blob([JSON.stringify(dynManifest)], { type: "application/json" }));
+        activeBlobUrls.push(part1Url, part2Url, dynUrl);
+        inst.setAttribute("manifest", dynUrl);
+        if (nvsStatusEl) nvsStatusEl.textContent = "設定保護モード準備完了（Wi-Fi / BLE 設定は保持されます）";
+      } catch (err) {
+        if (seq !== nvsReqSeq) return;
+        inst.setAttribute("manifest", manifestPath);
+        if (nvsStatusEl) nvsStatusEl.textContent = "通常モードで準備（保護モード読込失敗時は丸ごと書込になります）";
+      }
+    }
+
+    if (keepNvsEl) {
+      keepNvsEl.addEventListener("change", updateUI);
+    }
+
+    if (location.protocol === "file:") {
+      document.getElementById("file-proto-warn").classList.remove("hidden");
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicJack コマンドリファレンス (IJM5Stack)</title>
+  <link rel="icon" type="image/png" href="images/ijm5stack-icon-256.png" />
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --border: #e5e7eb;
+      --accent: #d92d20;
+      --code-bg: #111827;
+      --code-text: #f9fafb;
+      --inline-bg: #f3f4f6;
+      --link: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    nav {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+    nav a { margin-right: 16px; text-decoration: none; font-weight: 600; }
+    h1 { margin-top: 0; font-size: 1.65rem; border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+    h2 { margin-top: 2.2rem; font-size: 1.3rem; border-left: 4px solid var(--accent); padding-left: 10px; }
+    h3 { margin-top: 1.5rem; font-size: 1.08rem; color: #111827; }
+    a { color: var(--link); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--inline-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.91em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+    blockquote {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: #fef2f2;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+    }
+    hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="README.html">README</a>
+      <a href="SAMPLES.html">サンプルプログラム集</a>
+      <a href="MJRefer.html">MicJack コマンドリファレンス</a>
+    </nav>
+    <h1 id="micjack-コマンドリファレンスijm5stack-対応状況付き"><img src="images/ijm5stack-icon-256.png" alt="" style="height:30px;width:auto;vertical-align:middle;margin-right:8px;" />MicJack コマンドリファレンス（<code>IJM5Stack</code> 対応状況付き）</h1>
+<p>元資料：<a href="https://github.com/micutil/MicJack">MicJack</a> 同梱 <code>MJRefer.pdf</code> をベースに、<strong><code>IJM5Stack</code> 内蔵 MicJack での対応状況</strong> を追記したリファレンスです。</p>
+<ul>
+<li><strong>✅ 対応</strong>: <code>IJM5Stack</code>（<a href="ijm5stack/src/ij_micjack.cpp">ij_micjack.cpp</a>）でそのまま動作します</li>
+<li><strong>❌ 対象外 / 未対応</strong>: 外付け ESP-WROOM-02 モジュール専用や IchigonQuest 専用などのため、<code>IJM5Stack</code> では対象外です（代替機能がある場合は注記）</li>
+<li><strong>🆕 M5内蔵拡張</strong>: <code>IJM5Stack</code> で追加・拡張したコマンドです</li>
+</ul>
+<blockquote><strong>プログラム内での返答取得について</strong>：<br><code>MJ</code> コマンドの応答（<code>&#x27;</code> で始まるコメント行や HTTP 受信データ）は IJM5Stack のキーボード入力バッファに届きます。ダイレクト実行時はそのまま画面に表示されますが、<code>RUN</code> 中に結果を受け取る場合は <code>INKEY()</code> や <code>INPUT</code> で読み取ってください。</blockquote>
+<hr />
+<h2 id="コマンド一覧ijm5stack-対応状況">📋 コマンド一覧（<code>IJM5Stack</code> 対応状況）</h2>
+<h3 id="1-wi-fi-接続管理本体情報">1. 📶 Wi-Fi 接続・管理・本体情報</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#mj-apc--tj-apc--fp-apc"><code>MJ APC</code> / <code>TJ APC</code> / <code>FP APC</code></a></td><td>Wi-Fi アクセスポイントに接続</td><td>✅ 対応（NVS 自動保存）</td></tr>
+<tr><td><a href="#mj-apchex"><code>MJ APCHEX</code></a></td><td>16進文字列で SSID/パスワードを指定接続</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-apd--tj-apd--fp-apd"><code>MJ APD</code> / <code>TJ APD</code> / <code>FP APD</code></a></td><td>Wi-Fi 接続を切断</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-apl--tj-apl--fp-apl"><code>MJ APL</code> / <code>TJ APL</code> / <code>FP APL</code></a></td><td>Wi-Fi アクセスポイント一覧を表示</td><td>✅ 対応（0〜9番を保持）</td></tr>
+<tr><td><a href="#mj-aps--tj-aps--fp-aps"><code>MJ APS</code> / <code>TJ APS</code> / <code>FP APS</code></a></td><td>Wi-Fi 接続状態（<code>1</code>/<code>0</code>）・<code>MJ APS S</code> で SSID 名を表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-ssid"><code>MJ SSID</code></a></td><td>デフォルト SSID の表示・設定</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-pwd"><code>MJ PWD</code></a></td><td>デフォルトパスワードの表示・設定</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-softap"><code>MJ SOFTAP</code></a></td><td>SoftAP の SSID / パスワード設定・起動</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-rga--tj-rga"><code>MJ RGA</code> / <code>TJ RGA</code></a></td><td>AP の SSID/パスワードを登録（0〜7番）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-rgc--tj-rgc"><code>MJ RGC</code> / <code>TJ RGC</code></a></td><td>登録番号で AP に接続</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-rgl--tj-rgl"><code>MJ RGL</code> / <code>TJ RGL</code></a></td><td>登録 AP 一覧を表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-rgd--tj-rgd"><code>MJ RGD</code> / <code>TJ RGD</code></a></td><td>登録 AP を削除</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-lip"><code>MJ LIP</code></a></td><td>ローカル IP アドレスを表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-macaddr"><code>MJ MACADDR</code></a></td><td>MAC アドレスを表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-mac"><code>MJ MAC</code></a></td><td>MAC アドレスを表示（MixJuice 形式）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-ver"><code>MJ VER</code></a></td><td>バージョンを表示（<code>1.4.0</code>）</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-mjver"><code>MJ MJVER</code></a></td><td>MicJack バージョンを表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-conf"><code>MJ CONF</code></a></td><td>機種名・Wi-Fi・BLE・ピン設定を一覧表示</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-reset"><code>MJ RESET</code></a></td><td>前回の起動・リセット原因を表示</td><td>🆕✅ 対応</td></tr>
+</tbody></table>
+<h3 id="2-http-https-通信kidspod">2. 🌐 HTTP / HTTPS 通信・周辺機器拡張</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#mj-get"><code>MJ GET</code></a></td><td>HTTP で GET 通信</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-gets"><code>MJ GETS</code></a></td><td>HTTPS（TLS）で GET 通信</td><td>✅ 対応（<code>setInsecure()</code>）</td></tr>
+<tr><td><a href="#mj-gethome"><code>MJ GETHOME</code></a></td><td>デフォルトページを HTTP GET</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-getshome"><code>MJ GETSHOME</code></a></td><td>デフォルトページを HTTPS GET</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-getlast"><code>MJ GETLAST</code></a></td><td>最後に通信した URL を HTTP GET</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-getslast"><code>MJ GETSLAST</code></a></td><td>最後に通信した URL を HTTPS GET</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-proxy"><code>MJ PROXY</code></a></td><td>Proxy の設定・表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-port"><code>MJ PORT</code></a></td><td>ポート番号の設定・表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-post-"><code>MJ POST ...</code></a></td><td>HTTP で POST 送信</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-posts-"><code>MJ POSTS ...</code></a></td><td>HTTPS で POST 送信</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-pct"><code>MJ PCT</code></a></td><td>POST の Content-Type を指定</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-gkp"><code>MJ GKP</code></a></td><td>kidspod.club からプログラムを GET</td><td>✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-pkp"><code>MJ PKP</code></a></td><td>kidspod.club へプログラムを POST</td><td>✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-gsp"><code>MJ GSP</code></a></td><td>GitHub 公式サンプルプログラムを取得</td><td>🆕✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-extlcd"><code>MJ EXTLCD</code></a></td><td>外付け SPI 液晶ドライバ切り替え（0/1/2）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
+<tr><td><a href="#mj-extlcdpin"><code>MJ EXTLCDPIN</code></a></td><td>外付け SPI 液晶ピン配置切替（<code>STD</code> / <code>OUT</code>）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
+<tr><td><a href="#mj-faces"><code>MJ FACES</code></a></td><td>M5Stack FACES パネル切替（<code>KBD</code>/<code>GB</code>/<code>GBKEY</code>/<code>OFF</code>）</td><td>🆕✅ 対応（M5Stack Core）</td></tr>
+<tr><td><a href="#mj-ir"><code>MJ IR</code></a></td><td>赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（<code>U002</code> 対応）</td><td>🆕✅ 対応（PIN 変更は NVS 保存）</td></tr>
+<tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
+<tr><td><a href="#mj-spw"><code>MJ SPW</code></a></td><td>GET 受信時の文字・改行送信遅延設定</td><td>✅ 対応</td></tr>
+</tbody></table>
+<h3 id="3-サーバーudp">3. 🖥️ サーバー・UDP・センサー／ピン設定</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#mj-svr-mj-server"><code>MJ SVR</code> (<code>MJ SERVER</code>)</a></td><td>簡易 Web サーバーを起動（Port 80）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-svr-stop-mj-server-stop"><code>MJ SVR STOP</code> (<code>MJ SERVER STOP</code>)</a></td><td>簡易 Web サーバーを停止</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-vol"><code>MJ VOL</code></a></td><td>サウンド音量の確認・設定（<code>0</code>〜<code>100</code>）</td><td>🆕✅ 対応（NVS 保存）</td></tr>
+<tr><td><a href="#mj-rot"><code>MJ ROT</code></a></td><td>画面の向き（<code>0..3</code> / <code>90..270</code> / <code>RESET</code>）を変更</td><td>🆕✅ 対応（NVS 保存）</td></tr>
+<tr><td><a href="#mj-pin"><code>MJ PIN</code></a></td><td><code>OUT</code>/<code>IN</code>/<code>ANA</code>/<code>UART</code> の GPIO 割り当て変更・確認</td><td>🆕✅ 対応（NVS 保存）</td></tr>
+<tr><td><a href="#mj-rgbpin"><code>MJ RGBPIN</code></a></td><td><code>WS.LED</code> 出力 GPIO と LED 個数を設定・変更</td><td>🆕✅ 対応（NVS 保存）</td></tr>
+<tr><td><a href="#mj-i2c"><code>MJ I2C</code></a></td><td>I2C スキャン（<code>SCAN</code>）と Grove I2C の有効/無効切替</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-env"><code>MJ ENV</code></a></td><td>ENV ユニット（DHT12/SHT30/BMP280）の温度・湿度・気圧を取得</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#mj-tcp"><code>MJ TCP</code></a></td><td>TCP クライアント接続・終了（<code>MJ TCP CLOSE</code>）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-udp-start"><code>MJ UDP START</code></a></td><td>UDP 受信を起動</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-udp-stop"><code>MJ UDP STOP</code></a></td><td>UDP 受信を停止</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-udp-msg"><code>MJ UDP MSG</code></a></td><td>最後のリモート IP/Port に UDP 送信</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-udp"><code>MJ UDP</code></a></td><td>指定 IP/Port に UDP 送信</td><td>✅ 対応</td></tr>
+</tbody></table>
+<h3 id="4-spiffs-保存ファイル操作">4. 💾 SPIFFS / microSD 保存・ファイル操作</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#mj-save"><code>MJ SAVE</code></a></td><td>SPIFFS (<code>/files/</code>) にプログラム保存</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-load"><code>MJ LOAD</code></a></td><td>SPIFFS (<code>/files/</code>) からプログラム読込</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-delete"><code>MJ DELETE</code></a></td><td>SPIFFS (<code>/files/</code>) のプログラム削除</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-files"><code>MJ FILES</code></a></td><td>保存済みプログラムをリスト表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-dir"><code>MJ DIR</code></a></td><td>保存済みファイル名一覧を表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-sdinit"><code>MJ SDINIT</code></a></td><td>microSD カードを初期化・容量表示</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdsave"><code>MJ SDSAVE</code></a></td><td>microSD にプログラム保存</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdload"><code>MJ SDLOAD</code></a></td><td>microSD からプログラム読込</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sddir-mj-sdfiles"><code>MJ SDDIR</code> (<code>MJ SDFILES</code>)</a></td><td>microSD のファイル一覧表示</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sddel-mj-sddelete"><code>MJ SDDEL</code> (<code>MJ SDDELETE</code>)</a></td><td>microSD のファイルを削除</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdwrite"><code>MJ SDWRITE</code></a></td><td>microSD へ 1 行テキスト追記</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdread"><code>MJ SDREAD</code></a></td><td>microSD からテキスト読出</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+</tbody></table>
+<h3 id="5-rtc-ntp-時刻同期その他">5. 🕒 RTC / NTP 時刻同期・その他</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#mj-setrtc"><code>MJ SETRTC</code></a></td><td>タイムサーバーから時刻同期</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-getrtc--mj-ntp"><code>MJ GETRTC</code> / <code>MJ NTP</code></a></td><td>現在日時を取得（<code>MJ NTP</code> はエイリアス）</td><td>✅ 対応（🆕 <code>MJ NTP</code> 追加）</td></tr>
+<tr><td><a href="#mj-uart--mj-kbd--mj-ijkbd--mj-psub"><code>MJ UART</code> / <code>MJ KBD</code> / <code>MJ IJKBD</code> / <code>MJ PSUB</code></a></td><td>外付け基板の UART/PS2/USB 切替</td><td>❌ 対象外（一体型のため不要）</td></tr>
+<tr><td><a href="#mj-sleep"><code>MJ SLEEP</code></a></td><td>ディープスリープ（<code>0</code>: 無期限、<code>1〜4000</code> 秒でタイマー復帰）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-pmode--dwrt--dread--awrt--aread"><code>MJ PMODE</code> / <code>DWRT</code> / <code>DREAD</code> / <code>AWRT</code> / <code>AREAD</code></a></td><td>ESP-WROOM-02 の GPIO 操作</td><td>❌ 対象外（本機 <code>OUT/IN/ANA/PWM</code> を使用）</td></tr>
+</tbody></table>
+<h3 id="6-tello-ドローン操作tj-fp">6. 🚁 Tello ドローン操作（<code>TJ</code> / <code>FP</code>）</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#tj-init--tj-start--fp-init--fp-start"><code>TJ INIT</code> / <code>TJ START</code> / <code>FP INIT</code> / <code>FP START</code></a></td><td>Tello 操作を開始（<code>192.168.10.1:8889</code>）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#tj-close"><code>TJ CLOSE</code></a></td><td>Tello 操作を終了</td><td>✅ 対応</td></tr>
+<tr><td><a href="#tj-state"><code>TJ STATE</code></a></td><td>Tello の状態を取得（Port 8890）</td><td>✅ 対応</td></tr>
+<tr><td><a href="#tj-reson--tj-resoff"><code>TJ RESON</code> / <code>TJ RESOFF</code></a></td><td>コマンド結果表示 ON / OFF</td><td>✅ 対応</td></tr>
+<tr><td><a href="#tj-qxxx"><code>TJ Qxxx</code></a></td><td>FP 準拠の Queue コマンド登録・実行</td><td>✅ 対応</td></tr>
+<tr><td><a href="#tj-xxxx--tj-s-xxxx--fp-xxxx"><code>TJ xxxx</code> / <code>TJ S xxxx</code> / <code>FP xxxx</code></a></td><td>Tello コマンド / FP 短縮コマンド送信</td><td>✅ 対応</td></tr>
+</tbody></table>
+<h3 id="7-ble-キーボード連携bj">7. ⌨️ BLE キーボード連携（<code>BJ</code>）🆕</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
+<tr><td><a href="#bj--bj-stat"><code>BJ</code> / <code>BJ STAT</code> (<code>STATUS</code> / <code>L</code>)</a></td><td>BLE キーボード接続状態・保存先を確認</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#bj-scan"><code>BJ SCAN</code> (<code>S</code>)</a></td><td>周囲の BLE HID キーボードをスキャン</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#bj-conn"><code>BJ CONN</code> (<code>C</code>)</a></td><td>スキャン番号・アドレス・保存先へ接続</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#bj-disc"><code>BJ DISC</code> (<code>D</code>)</a></td><td>接続中の BLE キーボードを切断</td><td>🆕✅ 対応</td></tr>
+<tr><td><a href="#bj-forget"><code>BJ FORGET</code> (<code>F</code> / <code>CLR</code>)</a></td><td>保存済みペアリング情報を削除（<code>MJ BT*</code> エイリアスも可）</td><td>🆕✅ 対応</td></tr>
+</tbody></table>
+<hr />
+<h2 id="各コマンド詳細">📖 各コマンド詳細</h2>
+<h3 id="mj-apc-tj-apc-fp-apc">MJ APC / TJ APC / FP APC</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（接続成功時に SSID/パスワードを NVS に保存し、次回起動時に自動接続）</li>
+<li><strong>書式</strong>:</li>
+<li><code>?&quot;MJ APC [&lt;ssid&gt;] [&lt;パスワード&gt;]&quot;</code></li>
+<li><code>?&quot;MJ APC [&lt;APリスト番号&gt;] [&lt;パスワード&gt;]&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ APC micnet hoge123&quot;</code> / <code>?&quot;MJ APC 2 foo987&quot;</code> / <code>?&quot;MJ APC&quot;</code></li>
+<li><strong>解説</strong>: 指定した Wi-Fi アクセスポイントに接続します。引数を省略した場合は最後に接続した AP に再接続します。</li>
+</ul>
+<h3 id="mj-apd-tj-apd-fp-apd">MJ APD / TJ APD / FP APD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ APD&quot;</code></li>
+<li><strong>解説</strong>: Wi-Fi 接続を切断します。</li>
+</ul>
+<h3 id="mj-apl-tj-apl-fp-apl">MJ APL / TJ APL / FP APL</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ APL&quot;</code></li>
+<li><strong>解説</strong>: 周囲の Wi-Fi アクセスポイントをスキャンし、番号付き（0〜9）で一覧表示します。番号は <code>MJ APC</code> でそのまま使えます。</li>
+</ul>
+<h3 id="mj-aps-tj-aps-fp-aps">MJ APS / TJ APS / FP APS</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ APS&quot;</code></li>
+<li><strong>解説</strong>: Wi-Fi 接続状態を確認し、接続中は <code>1</code>、切断中は <code>0</code> を返します。</li>
+</ul>
+<h3 id="mj-ssid">MJ SSID</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SSID [&lt;ssid&gt;]&quot;</code></li>
+<li><strong>解説</strong>: デフォルトの接続先 SSID を設定または表示します。</li>
+</ul>
+<h3 id="mj-pwd">MJ PWD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ PWD [&lt;パスワード&gt;]&quot;</code></li>
+<li><strong>解説</strong>: デフォルトの接続先パスワードを設定または表示します。</li>
+</ul>
+<h3 id="mj-softap">MJ SOFTAP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SOFTAP [&lt;ssid&gt; &lt;pass&gt;]&quot;</code></li>
+<li><strong>解説</strong>: 本機を SoftAP（親機）モードにします。<code>pass</code> は 8文字以上が必要です。引数省略時は現在の SoftAP の SSID と IP を表示します。</li>
+</ul>
+<h3 id="mj-rga-tj-rga">MJ RGA / TJ RGA</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RGA &lt;n&gt; &lt;ssid&gt; &lt;pass&gt;&quot;</code>（<code>n</code> = <code>0</code>〜<code>7</code>）</li>
+<li><strong>解説</strong>: 最大 8 個（0〜7）のアクセスポイント情報を登録します。</li>
+</ul>
+<h3 id="mj-rgc-tj-rgc">MJ RGC / TJ RGC</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RGC &lt;n&gt;&quot;</code></li>
+<li><strong>解説</strong>: <code>MJ RGA</code> で登録した番号 <code>n</code> のアクセスポイントに接続します。</li>
+</ul>
+<h3 id="mj-rgl-tj-rgl">MJ RGL / TJ RGL</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RGL&quot;</code></li>
+<li><strong>解説</strong>: <code>MJ RGA</code> で登録したアクセスポイント一覧を表示します。</li>
+</ul>
+<h3 id="mj-rgd-tj-rgd">MJ RGD / TJ RGD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RGD &lt;n&gt;&quot;</code></li>
+<li><strong>解説</strong>: <code>MJ RGA</code> で登録した番号 <code>n</code> のアクセスポイントを削除します。</li>
+</ul>
+<h3 id="mj-lip">MJ LIP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ LIP&quot;</code></li>
+<li><strong>解説</strong>: 現在接続中のローカル IP アドレスを返します。</li>
+</ul>
+<h3 id="mj-macaddr">MJ MACADDR</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ MACADDR&quot;</code></li>
+<li><strong>解説</strong>: MAC アドレスを返します。</li>
+</ul>
+<h3 id="mj-mac">MJ MAC</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ MAC&quot;</code></li>
+<li><strong>解説</strong>: MixJuice 互換形式（<code>&#x27;MAC Address: XX:XX:...</code>）で MAC アドレスを返します。</li>
+</ul>
+<h3 id="mj-ver">MJ VER</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ VER&quot;</code></li>
+<li><strong>解説</strong>: バージョン文字列（<code>1.4.0</code>）を返します。</li>
+</ul>
+<h3 id="mj-mjver">MJ MJVER</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ MJVER&quot;</code></li>
+<li><strong>解説</strong>: MicJack のバージョン（<code>MicJack-M5 1.4</code>）を返します。</li>
+</ul>
+<h3 id="mj-apchex">MJ APCHEX</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ APCHEX &lt;hex_ssid&gt; [hex_pass]&quot;</code></li>
+<li><strong>解説</strong>: SSID やパスワードに記号・スペース等が含まれる場合に、16進文字列（HEX）で正確に指定して Wi-Fi 接続します。</li>
+</ul>
+<h3 id="mj-conf">MJ CONF</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ CONF&quot;</code></li>
+<li><strong>解説</strong>: 機種名、Wi-Fi 接続状態・SSID・IP、BLE 状態、UART/I2C ピン設定、ヒープ残量、および <code>PINCFG</code> / <code>RGBCFG</code> / <code>IRCFG</code> カスタム状態を一覧で返します。</li>
+</ul>
+<h3 id="mj-reset">MJ RESET</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RESET&quot;</code></li>
+<li><strong>解説</strong>: ESP32 の前回の起動・リセット原因（<code>POR (Power On)</code>, <code>BROWNOUT (Low Voltage)</code>, <code>WDT</code> 等）を返します。</li>
+</ul>
+<hr />
+<h3 id="mj-get">MJ GET</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GET &lt;url&gt;&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ GET mj.micutil.com/index.txt&quot;</code></li>
+<li><strong>解説</strong>: HTTP GET 通信を行い、受信したテキストを返します。</li>
+</ul>
+<h3 id="mj-gets">MJ GETS</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（<code>WiFiClientSecure::setInsecure()</code> により自己署名/各種 TLS サイトに対応）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETS &lt;url&gt;&quot;</code></li>
+<li><strong>解説</strong>: HTTPS GET 通信を行い、受信したテキストを返します。</li>
+</ul>
+<h3 id="mj-gethome">MJ GETHOME</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETHOME [&lt;url&gt;]&quot;</code></li>
+<li><strong>解説</strong>: デフォルトページ（初期値 <code>mj.micutil.com</code>）を HTTP GET します。引数に URL を渡すと設定を書き換えます。</li>
+</ul>
+<h3 id="mj-getshome">MJ GETSHOME</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETSHOME [&lt;url&gt;]&quot;</code></li>
+<li><strong>解説</strong>: <code>MJ GETHOME</code> の HTTPS 版です。</li>
+</ul>
+<h3 id="mj-getlast">MJ GETLAST</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETLAST&quot;</code></li>
+<li><strong>解説</strong>: 最後にアクセスした URL を再度 HTTP GET します。</li>
+</ul>
+<h3 id="mj-getslast">MJ GETSLAST</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETSLAST&quot;</code></li>
+<li><strong>解説</strong>: 最後にアクセスした URL を再度 HTTPS GET します。</li>
+</ul>
+<h3 id="mj-proxy">MJ PROXY</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ PROXY [&lt;プロキシ&gt;[:&lt;ポート番号&gt;]]&quot;</code></li>
+<li><strong>解説</strong>: HTTP/HTTPS 通信時のプロキシを設定・表示します。引数なしで設定をクリアします。</li>
+</ul>
+<h3 id="mj-port">MJ PORT</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ PORT [&lt;ポート番号&gt;]&quot;</code></li>
+<li><strong>解説</strong>: 接続ポート番号を設定・表示します。</li>
+</ul>
+<h3 id="mj-post-">MJ POST ...</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>:</li>
+<li><code>?&quot;MJ POST START &lt;url&gt;&quot;</code>（開始）</li>
+<li>（送信したい行を <code>?</code> や <code>LIST</code> で出力）</li>
+<li><code>?&quot;MJ POST END&quot;</code>（送信実行）</li>
+<li><code>?&quot;MJ POST CANCEL&quot;</code> / <code>STOP</code> / <code>ESC</code>（中止）</li>
+</ul>
+<h3 id="mj-posts-">MJ POSTS ...</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ POSTS START &lt;url&gt;&quot;</code> 〜 <code>?&quot;MJ POSTS END&quot;</code>（中止は <code>POSTS CANCEL/STOP/ESC</code> も可）</li>
+<li><strong>解説</strong>: HTTPS で POST 送信を行います。</li>
+</ul>
+<h3 id="mj-pct">MJ PCT</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ PCT [&lt;コンテントタイプ&gt;]&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ PCT application/json&quot;</code></li>
+<li><strong>解説</strong>: POST 送信時の Content-Type を指定します。</li>
+</ul>
+<h3 id="mj-gkp">MJ GKP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（HTTPS 経由 <code>https://kidspod.club/mj/&lt;ID&gt;</code>）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GKP &lt;ID&gt;&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ GKP 2249&quot;</code></li>
+<li><strong>解説</strong>: <a href="https://kidspod.club/">kidspod.club</a> から指定 ID のプログラムを取得します。</li>
+</ul>
+<h3 id="mj-pkp">MJ PKP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（HTTPS 経由 <code>https://kidspod.club/mj/&lt;ID&gt;</code>）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ PKP &lt;ID&gt;&quot;</code></li>
+<li><strong>解説</strong>: kidspod.club へプログラムを POST 送信します（内部で <code>LIST</code> を自動出力します）。</li>
+</ul>
+<h3 id="mj-gsp">MJ GSP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（HTTPS 経由 <code>https://micutil.github.io/IJM5Stack/samples/</code>）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GSP [&lt;サンプル名&gt;]&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ GSP&quot;</code>（一覧表示）/ <code>?&quot;MJ GSP lchika&quot;</code>（サンプル読込）</li>
+<li><strong>解説</strong>: GitHub 上の公式サンプル集から指定したサンプルプログラム（<code>.bas</code>）をダウンロードして読み込みます。引数を省略すると利用可能なサンプル一覧（<code>index.txt</code>）をコメント行として表示します。</li>
+</ul>
+<h3 id="mj-extlcd">MJ EXTLCD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ EXTLCD [&lt;0|1|2&gt;]&quot;</code></li>
+<li><strong>解説</strong>: 外付け SPI 液晶のドライバ（<code>0</code>: ILI9341 320×240 / <code>1</code>: ST7796 480×320 / <code>2</code>: ILI9488 480×320 18bit）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。</li>
+</ul>
+<h3 id="mj-extlcdpin">MJ EXTLCDPIN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ・NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ EXTLCDPIN [STD|OUT]&quot;</code>（<code>0</code>/<code>1</code> でも指定可）</li>
+<li><strong>解説</strong>: 外付け SPI 液晶の配線ピンを標準構成（<code>STD</code>/<code>0</code>）から、IchigoJam-T コネクタの <strong><code>OUT1..OUT5</code>（<code>OUT1=SCK, OUT2=MOSI, OUT3=DC, OUT4=CS, OUT5=RST</code>）</strong>（<code>OUT</code>/<code>1</code>）へ切り替え、NVS に保存して再起動します。これにより、各種 28P IchigoJam-T 変換基板を共通の 28P 外付け液晶ベース基板（<code>ext_lcd_base</code>）に差し込むだけで利用できます。引数省略時は現在のモードと GPIO 番号を表示します。</li>
+</ul>
+<h3 id="mj-ir">MJ IR</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（RMT 38kHz / 40kHz 変調：NEC / AEHA / SONY / RAW 送受信・学習再生、ピン設定は NVS 自動保存）</li>
+<li><strong>書式</strong>:<ul>
+<li><code>?&quot;MJ IR&quot;</code>：現在の IR TX/RX ピン・反転設定・最後に送受信したフレームを表示</li>
+<li><code>?&quot;MJ IR &lt;hex&gt;&quot;</code> / <code>?&quot;MJ IR NEC &lt;hex&gt;&quot;</code>：32bit NEC 送信（例：<code>?&quot;MJ IR 20DF10EF&quot;</code>）</li>
+<li><code>?&quot;MJ IR NEC2 &lt;addrHex&gt; &lt;cmdHex&gt;&quot;</code>：8bit アドレス・8bit コマンドから自動反転補完して NEC 送信（例：<code>?&quot;MJ IR NEC2 00 45&quot;</code>）</li>
+<li><code>?&quot;MJ IR AEHA &lt;hexBytes&gt;&quot;</code>：家電製品協会（AEHA）形式（1〜24バイト）を送信（例：<code>?&quot;MJ IR AEHA 0220E00400000006&quot;</code>）</li>
+<li><code>?&quot;MJ IR SONY &lt;hex&gt; [&lt;12|15|20&gt;]&quot;</code>：SONY SIRC（40kHz / 12・15・20bit）を送信（例：<code>?&quot;MJ IR SONY A90 12&quot;</code>）</li>
+<li><code>?&quot;MJ IR RAW &lt;m0&gt; &lt;s0&gt; ...&quot;</code>：マイクロ秒単位の Mark/Space パルス列（38kHz、最大 34 ペア）を直接送信</li>
+<li><code>?&quot;MJ IR RX [&lt;timeout_ms&gt;]&quot;</code>：赤外線を受信待機（初期値 <code>3000</code>ms、<code>100〜10000</code>ms）。受信時は自動判別して <code>&#39;IR NEC &lt;hex&gt;</code> / <code>&#39;IR AEHA &lt;hex&gt;</code> / <code>&#39;IR SONY &lt;hex&gt; &lt;bits&gt;</code> / <code>&#39;IR RAW &lt;cnt&gt; (&lt;m0&gt;,&lt;s0&gt;)</code>（未受信時は <code>&#39;IR NONE</code>）を出力し、そのまま再送できるようフレームを記憶</li>
+<li><code>?&quot;MJ IR REPLAY&quot;</code>：直前に <code>MJ IR RX</code> または送信で記憶したフレーム（最大 196 パルス）をそのまま再送信（学習リモコン用途）</li>
+<li><code>?&quot;MJ IR GROVE&quot;</code>：Grove Port.A ピン（<code>TX=SDA(黄線) / RX=SCL(白線)</code>）を <code>Unit IR (U002)</code> 用に設定し NVS 保存（I2C 使用時は保護エラー → 先に <code>?&quot;MJ I2C OFF&quot;</code>）</li>
+<li><code>?&quot;MJ IR PIN &lt;tx&gt; [&lt;rx&gt; [&lt;inv&gt;]]&quot;</code>：任意の TX/RX ピンおよび論理反転（<code>0/1</code>、無効化 <code>-1</code>）を設定し NVS 保存</li>
+<li><code>?&quot;MJ IR DEFAULT&quot;</code>（<code>RESET</code>）：機種デフォルトの内蔵 IR ピンに戻し NVS カスタム設定を消去</li>
+</ul></li>
+<li><strong>解説</strong>: 内蔵 IR 搭載機種（Atom Lite/Matrix <code>G12</code>, AtomS3 <code>G4</code>, StickC/Plus <code>G9(反転)</code>, StickC Plus2 <code>G19</code>, StickS3 <code>TX=G46/RX=G42</code>, Cardputer/Adv <code>G44</code>）では設定不要でそのまま送信でき、StickS3 内蔵受信や Grove <code>Unit IR (U002)</code> 等を使うと家電リモコンの受信学習・再送信も行えます。</li>
+</ul>
+<h3 id="mj-qgkp-mj-qpkp-mj-qsend">MJ QGKP / MJ QPKP / MJ QSEND</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ❌ 対象外（IchigonQuest 専用機能）</li>
+</ul>
+<h3 id="mj-spw">MJ SPW</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SPW [&lt;文字遅延ms&gt;] [&lt;改行遅延ms&gt;]&quot;</code></li>
+<li><strong>解説</strong>: GET 受信文字の転送遅延（デフォルト: 文字=20ms, 改行=30ms）を設定します。引数なしでデフォルトに戻します。</li>
+</ul>
+<hr />
+<h3 id="mj-svr-mj-server">MJ SVR (<code>MJ SERVER</code>)</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SVR&quot;</code> / <code>?&quot;MJ SERVER&quot;</code></li>
+<li><strong>解説</strong>: ポート 80 で簡易 Web サーバーを起動します（<code>http://&lt;IP&gt;/?&lt;コマンド&gt;</code> でブラウザから操作可能）。</li>
+</ul>
+<h3 id="mj-tcp">MJ TCP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ TCP &lt;host&gt; &lt;port&gt;&quot;</code> / <code>?&quot;MJ TCP CLOSE&quot;</code></li>
+<li><strong>解説</strong>: 指定したホスト・ポートへ TCP クライアント接続します。接続中に <code>?&quot;...&quot;</code> で送信するとそのまま TCP へ送られ、サーバーから受信したデータは入力バッファへ届きます（<code>MJ TCP CLOSE</code> で切断）。</li>
+</ul>
+<h3 id="mj-udp-start">MJ UDP START</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ UDP START [&lt;localport&gt;]&quot;</code>（省略時は <code>20001</code>）</li>
+<li><strong>解説</strong>: UDP 受信を開始します。</li>
+</ul>
+<h3 id="mj-udp-stop">MJ UDP STOP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ UDP STOP&quot;</code></li>
+<li><strong>解説</strong>: UDP 受信を停止します。</li>
+</ul>
+<h3 id="mj-udp-msg">MJ UDP MSG</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ UDP MSG &lt;msg&gt;&quot;</code></li>
+<li><strong>解説</strong>: 最後に使ったリモート IP / ポートに UDP メッセージを送信します。</li>
+</ul>
+<h3 id="mj-udp">MJ UDP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ UDP [&lt;RemoteIP&gt; &lt;RemotePort&gt;] &lt;msg&gt;&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ UDP 192.168.10.1 8889 hoge&quot;</code></li>
+<li><strong>解説</strong>: 指定した IP・ポートへ UDP 送信します。</li>
+</ul>
+<hr />
+<h3 id="mj-save">MJ SAVE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（内蔵 SPIFFS <code>/files/</code> に保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SAVE [&lt;n|名前&gt;]&quot;</code>（省略時は <code>0</code>）</li>
+<li><strong>解説</strong>: 現在のプログラムをテキスト形式で SPIFFS の <code>/files/</code> に保存します。</li>
+</ul>
+<h3 id="mj-load">MJ LOAD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（内蔵 SPIFFS <code>/files/</code> から読込）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ LOAD [&lt;n|名前&gt;]&quot;</code>（省略時は <code>0</code>）</li>
+<li><strong>解説</strong>: 保存されたファイルを読み込みます。</li>
+</ul>
+<h3 id="mj-delete">MJ DELETE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ DELETE [&lt;n|名前&gt;]&quot;</code></li>
+<li><strong>解説</strong>: <code>/files/</code> 内の指定ファイルを削除します。</li>
+</ul>
+<h3 id="mj-files">MJ FILES</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ FILES [[&lt;A&gt;,]&lt;B&gt;]&quot;</code></li>
+<li><strong>解説</strong>: <code>/files/</code> 内の 0〜32 番（または指定範囲）に保存されたプログラムをリスト表示します。</li>
+</ul>
+<h3 id="mj-dir">MJ DIR</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ DIR [&lt;path&gt;]&quot;</code></li>
+<li><strong>解説</strong>: SPIFFS 内のファイル名一覧を表示します。</li>
+</ul>
+<hr />
+<h3 id="mj-setrtc">MJ SETRTC</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SETRTC [&lt;time server&gt;]&quot;</code></li>
+<li><strong>解説</strong>: タイムサーバー（省略時 <code>ntp.jst.mfeed.ad.jp</code> / <code>pool.ntp.org</code>）と時刻同期します。</li>
+</ul>
+<h3 id="mj-getrtc-mj-ntp">MJ GETRTC / MJ NTP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応（🆕 <code>MJ NTP</code> エイリアスを追加）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GETRTC [&lt;n&gt;]&quot;</code> / <code>?&quot;MJ NTP&quot;</code></li>
+<li><strong>引数 <code>&lt;n&gt;</code></strong>:</li>
+<li><code>0</code>（または省略）: 日時（例 <code>2026/12/01 08:30:00</code>）</li>
+<li><code>1</code>: 年 / <code>2</code>: 月 / <code>3</code>: 日 / <code>4</code>: 時 / <code>5</code>: 分 / <code>6</code>: 秒 / <code>7</code>: 曜日（0=日〜6=土） / <code>8</code>: 日付 / <code>9</code>: 時刻</li>
+</ul>
+<h3 id="mj-uart-mj-kbd-mj-ijkbd-mj-psub">MJ UART / MJ KBD / MJ IJKBD / MJ PSUB</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ❌ 対象外</li>
+<li><strong>理由</strong>: 外付け MicJack 基板と IchigoJam 間の通信方式（UART / PS/2 キーボード / USBシリアルブリッジ）を切り替えるコマンドのため、マイコンと Wi-Fi が 1 チップ化された <code>IJM5Stack</code> では不要です。</li>
+</ul>
+<h3 id="mj-sleep">MJ SLEEP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SLEEP [&lt;秒&gt;]&quot;</code>（<code>0</code>＝無期限、<code>1〜4000</code> 秒でタイマー復帰）</li>
+<li><strong>解説</strong>: ESP32 のディープスリープ（<code>esp_deep_sleep_start()</code>）へ移行します（<code>SLEEP</code> 単独時は無期限スリープ、秒数指定時はタイマーで再起動復帰）。</li>
+</ul>
+<h3 id="mj-pmode-dwrt-dread-awrt-aread">MJ PMODE / DWRT / DREAD / AWRT / AREAD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ❌ 対象外</li>
+<li><strong>理由</strong>: 外付け ESP-WROOM-02 の GPIO を操作するコマンドのため、<code>IJM5Stack</code> では IJM5Stack 標準の <code>OUT</code> / <code>IN</code> / <code>ANA</code> / <code>PWM</code> を使用してください。</li>
+</ul>
+<hr />
+<h3 id="tj-init-tj-start-fp-init-fp-start">TJ INIT / TJ START / FP INIT / FP START</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ INIT&quot;</code> / <code>?&quot;TJ START&quot;</code> / <code>?&quot;FP INIT&quot;</code> / <code>?&quot;FP START&quot;</code></li>
+<li><strong>解説</strong>: Tello（<code>192.168.10.1:8889</code>）への UDP 接続を開始し、<code>command</code> を送信します。</li>
+</ul>
+<h3 id="tj-close">TJ CLOSE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ CLOSE&quot;</code></li>
+<li><strong>解説</strong>: Tello 操作用 UDP を終了します。</li>
+</ul>
+<h3 id="tj-state">TJ STATE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ STATE&quot;</code></li>
+<li><strong>解説</strong>: Tello からのステータス情報（Port 8890）を受信して表示します。</li>
+</ul>
+<h3 id="tj-reson-tj-resoff">TJ RESON / TJ RESOFF</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ RESON&quot;</code> / <code>?&quot;TJ RESOFF&quot;</code></li>
+<li><strong>解説</strong>: Tello からの応答メッセージを自動表示するか（ON/OFF）を切り替えます。</li>
+</ul>
+<h3 id="tj-qxxx">TJ Qxxx</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ Q&lt;コマンド&gt;&quot;</code> / <code>?&quot;TJ QRUN&quot;</code> / <code>?&quot;TJ QCLR&quot;</code></li>
+<li><strong>解説</strong>: キューに Tello コマンドを蓄積し、<code>TJ QRUN</code> で一括送信、<code>TJ QCLR</code> でクリアします。</li>
+</ul>
+<h3 id="tj-xxxx-tj-s-xxxx-fp-xxxx">TJ xxxx / TJ S xxxx / FP xxxx</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: ✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;TJ &lt;cmd&gt;&quot;</code> / <code>?&quot;TJ S &lt;cmd&gt;&quot;</code>（応答待ちあり）/ <code>?&quot;FP &lt;cmd&gt;&quot;</code></li>
+<li><strong>解説</strong>: Tello SDK コマンド（<code>takeoff</code>, <code>land</code>, <code>left 50</code> 等）および FruitPunch 短縮記法（<code>TO</code>, <code>LD</code>, <code>EM</code>, <code>U/D/F/B/L/R</code>, <code>TR/TL</code>, <code>FL</code>）を送信します。</li>
+</ul>
+<hr />
+<h3 id="mj-svr-stop-mj-server-stop">MJ SVR STOP (<code>MJ SERVER STOP</code>)</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SVR STOP&quot;</code> / <code>?&quot;MJ SERVER STOP&quot;</code></li>
+<li><strong>解説</strong>: <code>MJ SVR</code> で起動した簡易 Web サーバー（および自動起動した SoftAP）を停止します。</li>
+</ul>
+<h3 id="mj-vol">MJ VOL</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ VOL&quot;</code> / <code>?&quot;MJ VOL &lt;0..100&gt;&quot;</code></li>
+<li><strong>解説</strong>: <code>BEEP</code> / <code>PLAY</code> の音量を <code>0</code>（消音）〜<code>100</code>（最大）で設定・取得します（初期値 <code>13</code>、NVS 保存）。</li>
+</ul>
+<h3 id="mj-rot">MJ ROT</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ ROT&quot;</code> / <code>?&quot;MJ ROT &lt;0..3|90|180|270&gt;&quot;</code> / <code>?&quot;MJ ROT RESET&quot;</code></li>
+<li><strong>解説</strong>: LCD の表示向きを変更し、NVS に保存します（<code>RESET</code> / <code>DEFAULT</code> で機種デフォルトへ復帰）。</li>
+</ul>
+<h3 id="mj-pin">MJ PIN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（NVS 自動保存）</li>
+<li><strong>書式</strong>:<ul>
+<li><code>?&quot;MJ PIN&quot;</code>：現在の <code>OUT1..6</code>, <code>IN1..4</code>, <code>ANA0..5</code>, <code>UART</code> の GPIO 割り当てを表示</li>
+<li><code>?&quot;MJ PIN OUT1 25 IN1 32 ANA0 33 UART 22 19&quot;</code>：任意のキーと GPIO 番号を組み合わせて割り当て変更（<code>OUT1..6</code>, <code>IN1..4</code>, <code>ANA0..5</code>, <code>UART &lt;tx&gt; &lt;rx&gt;</code>）</li>
+<li><code>?&quot;MJ PIN RESET&quot;</code>（<code>DEFAULT</code>）：機種デフォルトのピン割り当てに戻し NVS 設定を消去</li>
+</ul></li>
+<li><strong>解説</strong>: 使用できないピン（SPI Flash / USB-CDC / 入力専用ピンへの出力 / ADC 非対応ピンへの <code>ANA</code> 指定）や <code>EXTLCD</code> / <code>IR</code> / <code>RGBPIN</code> 等との衝突は自動チェックされ、エラーで保護されます。</li>
+</ul>
+<h3 id="mj-rgbpin">MJ RGBPIN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ RGBPIN&quot;</code> / <code>?&quot;MJ RGBPIN &lt;gpio&gt; &lt;count&gt; [&lt;gpio2&gt; &lt;count2&gt;]&quot;</code> / <code>?&quot;MJ RGBPIN RESET&quot;</code></li>
+<li><strong>解説</strong>: <code>WS.LED</code> の出力先 GPIO と LED 個数（最大 2 系統・計 300 個まで）を設定し NVS に保存します（<code>RESET</code> / <code>DEFAULT</code> / <code>OFF</code> / <code>0</code> で標準へ復帰）。</li>
+</ul>
+<h3 id="mj-i2c">MJ I2C</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ I2C&quot;</code> / <code>?&quot;MJ I2C SCAN&quot;</code> / <code>?&quot;MJ I2C OFF&quot;</code> / <code>?&quot;MJ I2C ON&quot;</code></li>
+<li><strong>解説</strong>: <code>SDA</code> / <code>SCL</code> 上の I2C デバイスをスキャン（<code>0x03〜0x77</code>）します。CardKB 等を使わず Grove ポートを <code>MJ IR GROVE</code> や <code>OUT</code>/<code>IN</code> に使いたい場合は <code>?&quot;MJ I2C OFF&quot;</code> で解放し、復帰する際は <code>?&quot;MJ I2C ON&quot;</code> を実行します。</li>
+</ul>
+<h3 id="mj-env">MJ ENV</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（DHT12 <code>0x5C</code> / SHT30 <code>0x44</code> / BMP280 <code>0x76</code> 自動判定）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ ENV&quot;</code> / <code>?&quot;MJ ENV [T|H|P|T10|H10|P1]&quot;</code>（<code>1</code>〜<code>6</code> も可）</li>
+<li><strong>解説</strong>: Grove I2C に接続された M5Stack ENV ユニット（初代 <code>DHT12+BMP280</code> 等）から温度（℃）・湿度（%）・気圧（hPa）を読み取ります。引数なしでは <code>&#39;ENV T=24.5C H=48.2% P=1013.2hPa</code> を出力し、<code>T</code>/<code>H</code>/<code>P</code>（個別値）または <code>T10</code>/<code>H10</code>/<code>P1</code>（0.1 倍等の整数表記）で単一項目を取得できます。</li>
+</ul>
+<h3 id="mj-faces">MJ FACES</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core・NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ FACES [KBD|GB|GBKEY|OFF|STAT]&quot;</code></li>
+<li><strong>解説</strong>: M5Stack Core に装着した FACES パネル（I2C <code>0x08</code> + 割込み <code>GPIO 5</code>）の動作モードを切り替えます。<ul>
+<li><code>KBD</code>（初期値、<code>QWERTY</code>/<code>CALC</code>/<code>1</code>）：FACES QWERTY / Calculator のキー入力を受信（<code>Alt+0</code> / <code>0xAF</code> 等も <code>ESC</code> として認識）</li>
+<li><code>GB</code>（<code>GAMEBOY</code>/<code>2</code>）：GameBoy パネルの上下左右を <code>!IN(1..4)</code>、A・START を <code>BTN()</code> に割り当て</li>
+<li><code>GBKEY</code>（<code>GBK</code>/<code>3</code>）：<code>GB</code> のボタン反映に加え、カーソルキー・<code>Space</code>(A)・<code>B</code>(B)・<code>Z</code>(SELECT)・<code>Enter</code>(START) のキー入力も送信</li>
+<li><code>OFF</code>（<code>0</code>）：<code>0x08</code> パネルを無効化し、<code>GPIO 5</code>（<code>OUT2</code> 等）を解放</li>
+<li><code>STAT</code>（または引数なし）：現在のモードと <code>0x08</code> / <code>0x5E</code> 認識状態を表示</li>
+<li>※ FACES Joystick（<code>0x5E</code>）はモードに関係なく接続時に自動認識され、<code>ANA(0)</code>=X、<code>ANA(1)</code>=Y、<code>!IN(2)</code>/<code>BTN()</code>=押込ボタンへ割り当てられます。</li>
+</ul></li>
+</ul>
+<h3 id="bj--bj-stat">BJ / BJ STAT（<code>MJ BTL</code>）</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;BJ&quot;</code> / <code>?&quot;BJ STAT&quot;</code> / <code>?&quot;BJ STATUS&quot;</code> / <code>?&quot;BJ L&quot;</code></li>
+<li><strong>解説</strong>: BLE キーボードの現在の接続状態（<code>CONNECTED</code> / <code>DISCONNECTED</code>）と NVS 保存済みアドレスを表示します。</li>
+</ul>
+<h3 id="bj-scan">BJ SCAN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;BJ SCAN&quot;</code> / <code>?&quot;BJ S&quot;</code></li>
+<li><strong>解説</strong>: 周囲の BLE デバイス（HID サービス <code>0x1812</code> 等）を 4 秒間スキャンし、番号付き（<code>0:</code>, <code>1:</code>...）で一覧表示します。</li>
+</ul>
+<h3 id="bj-conn">BJ CONN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;BJ CONN [&lt;番号|MACアドレス&gt;]&quot;</code> / <code>?&quot;BJ C [&lt;番号|MACアドレス&gt;]&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;BJ CONN 0&quot;</code> / <code>?&quot;BJ CONN&quot;</code></li>
+<li><strong>解説</strong>: スキャン番号または MAC アドレスを指定して BLE キーボードに接続し、アドレスを NVS に保存します（以降は起動時に自動再接続）。引数省略時は保存済みアドレスへ再接続します。</li>
+</ul>
+<h3 id="bj-disc">BJ DISC</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;BJ DISC&quot;</code> / <code>?&quot;BJ D&quot;</code></li>
+<li><strong>解説</strong>: 接続中の BLE キーボードを切断し、自動再接続を一時停止します。</li>
+</ul>
+<h3 id="bj-forget">BJ FORGET</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;BJ FORGET&quot;</code> / <code>?&quot;BJ F&quot;</code> / <code>?&quot;BJ CLR&quot;</code></li>
+<li><strong>解説</strong>: BLE キーボードを切断し、NVS に保存されたペアリングアドレスを消去します（※<code>MJ BTS</code> / <code>MJ BTC</code> / <code>MJ BTD</code> / <code>MJ BTF</code> / <code>MJ BTL</code> エイリアスもそれぞれ <code>BJ SCAN</code> / <code>CONN</code> / <code>DISC</code> / <code>FORGET</code> / <code>STAT</code> として利用できます）。</li>
+</ul>
+<hr />
+<h3 id="mj-sdinit">MJ SDINIT</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDINIT&quot;</code></li>
+<li><strong>解説</strong>: microSD カードを初期化（または再マウント）し、カード容量を <code>&#x27;SD OK (&lt;MB&gt;MB)</code> として返します。</li>
+</ul>
+<h3 id="mj-sdsave">MJ SDSAVE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDSAVE [&lt;番号|ファイル名&gt;]&quot;</code>（省略時は <code>0</code> → <code>/0.txt</code>）</li>
+<li><strong>例</strong>: <code>?&quot;MJ SDSAVE game&quot;</code>（<code>/game.txt</code> へ保存）/ <code>?&quot;MJ SDSAVE /bas/test.bas&quot;</code></li>
+<li><strong>解説</strong>: 現在の BASIC プログラムを microSD カードにテキスト形式で保存します（拡張子省略時は <code>.txt</code>）。</li>
+</ul>
+<h3 id="mj-sdload">MJ SDLOAD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDLOAD [&lt;番号|ファイル名&gt;]&quot;</code>（省略時は <code>0</code>）</li>
+<li><strong>解説</strong>: microSD カードからプログラムを読み込み、<code>NEW</code> してから展開します。</li>
+</ul>
+<h3 id="mj-sddir-mj-sdfiles">MJ SDDIR (<code>MJ SDFILES</code>)</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDDIR [&lt;パス&gt;]&quot;</code> / <code>?&quot;MJ SDFILES [&lt;パス&gt;]&quot;</code>（省略時は <code>/</code>）</li>
+<li><strong>解説</strong>: microSD カード内のファイル・ディレクトリ一覧とサイズを表示します。</li>
+</ul>
+<h3 id="mj-sddel-mj-sddelete">MJ SDDEL (<code>MJ SDDELETE</code>)</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDDEL [&lt;番号|ファイル名&gt;]&quot;</code> / <code>?&quot;MJ SDDELETE [&lt;番号|ファイル名&gt;]&quot;</code></li>
+<li><strong>解説</strong>: microSD カード上の指定ファイルを削除します。</li>
+</ul>
+<h3 id="mj-sdwrite">MJ SDWRITE</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDWRITE &lt;ファイル名&gt; &lt;テキスト&gt;&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ SDWRITE log.csv &quot;;A;&quot;,&quot;;B</code></li>
+<li><strong>解説</strong>: microSD カードの指定ファイル末尾に 1 行テキストを追記します（データロガー用途に最適）。</li>
+</ul>
+<h3 id="mj-sdread">MJ SDREAD</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDREAD &lt;ファイル名&gt;&quot;</code></li>
+<li><strong>解説</strong>: microSD カードの指定ファイル内容を <code>&#x27;</code> コメント行として 1 行ずつ返します（<code>NEW</code> せずにプログラムから <code>INPUT</code> / <code>INKEY()</code> で読み取れます）。</li>
+</ul>
+  </div>
+</body>
+</html>

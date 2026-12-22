@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for Generic ESP32-S3",
+  "version": "1.4-1K-LCD",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "../firmware/generic_esp32s3_1k_ili9341_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

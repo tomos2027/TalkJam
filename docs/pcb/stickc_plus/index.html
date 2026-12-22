@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M5StickC Plus / Plus2 → IchigoJam-T (IC2 28P) 変換基板</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;max-width:960px;margin:24px auto;padding:0 16px 48px;background:#0f172a;color:#f1f5f9;line-height:1.65;}
+h1,h2{color:#38bdf8;} a{color:#38bdf8;}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:18px 22px;margin:16px 0;}
+.warn{background:rgba(248,113,113,.14);border:2px solid #f87171;color:#fecaca;border-radius:10px;padding:14px 18px;margin:14px 0;}
+.flex{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;}
+img{max-width:390px;width:100%;border-radius:10px;border:1px solid #475569;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;} th,td{border:1px solid #334155;padding:6px 10px;text-align:left;} th{background:#0f172a;color:#38bdf8;}
+code{background:#0f172a;padding:2px 6px;border-radius:4px;color:#fde68a;}
+.btn{display:inline-block;background:#38bdf8;color:#0f172a;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;margin-top:8px;}
+</style></head><body>
+<p><a href="../index.html">← 変換基板一覧へ戻る</a></p>
+<h1>M5StickC Plus / Plus2 → IchigoJam-T (IC2 28P DIP) 変換基板</h1>
+<p style="color:#94a3b8;">ESP32 / 天面 1×8 L字ピン + Grove(4P) / 基板外形: 22.86 × 43.18 mm</p>
+<div class="warn"><strong>⚠️ 安全注意</strong><ul style="margin:6px 0 0;padding-left:20px;">
+<li>IchigoJam-T 基板から <strong>必ず <code>IC2</code>（LPC1114FN28）を抜いた状態</strong> で挿してください。</li>
+<li><strong>USB 電源の二重接続厳禁</strong>：M5 側の USB と IchigoJam-T 基板側の CN1（MicroUSB）を同時に繋がないでください。</li>
+<li><strong>3.3V 専用（5V 入力禁止）</strong>：PS/2 キーボード（<code>KBD1/2</code>）など 5V 信号は未接続です。</li>
+</ul></div>
+<div class="card flex">
+  <div><h2>基板図（表:赤 / 裏:青）</h2><img src="preview.png" alt="PCB Preview">
+  <p><a class="btn" href="stickc_plus_to_ij_t_gerber.zip" download>ガーバーZIPをダウンロード (stickc_plus_to_ij_t_gerber.zip)</a></p>
+  <p style="font-size:.82rem;color:#94a3b8;">DRC 最小クリアランス: パッド間 1.140 mm / 配線-パッド間 0.432 mm</p></div>
+  <div style="flex:1;min-width:280px;"><h2>ネット接続表</h2>
+  <table><tr><th>ネット</th><th>IchigoJam-T (IC2)</th><th>M5StickC Plus / Plus2</th></tr><tr><td><code>GND</code></td><td>Pin 8 (GND), Pin 22 (GND)</td><td>Pin 1 (GND), Pin 9 (GND)</td></tr><tr><td><code>3V3</code></td><td>Pin 7 (3V3), Pin 21 (3V3)</td><td>Pin 7 (3V3), Pin 10 (3V3)</td></tr><tr><td><code>OUT1_G0</code></td><td>Pin 9 (OUT1), Pin 16 (TXD)</td><td>Pin 5 (G0)</td></tr><tr><td><code>OUT2_G26</code></td><td>Pin 10 (OUT2), Pin 15 (RXD)</td><td>Pin 3 (G26)</td></tr><tr><td><code>OUT6_G36</code></td><td>Pin 17 (OUT6), Pin 4 (IN2)</td><td>Pin 4 (G36)</td></tr><tr><td><code>OUT4_G32</code></td><td>Pin 12 (OUT4), Pin 5 (IN3)</td><td>Pin 11 (G32)</td></tr><tr><td><code>OUT5_G33</code></td><td>Pin 18 (OUT5), Pin 6 (IN4), Pin 27 (SCL)</td><td>Pin 12 (G33)</td></tr></table>
+  <h3>設計メモ</h3><ul><li>下端（IC2 Pin14/15側）の 1×8 パッドに L字ピンヘッダを外向きに半田付けし、M5StickC Plus / Plus2 の LCD 画面を上向きにして水平に挿します。</li><li>IchigoJam-T の IC2 下側は基板端に向かって背の高い部品がないため、CN4 / CN5 との物理干渉を避けられます。</li><li>天面 8ピンのみでは G0 / G26 / G36 の3本のみのため、上端（y=+19.05）に Grove 増設用 4P パッド（GND, 3V3, G32, G33）を用意しています。</li></ul></div>
+</div>
+<div style="margin-top:18px;padding:14px 18px;background:#1e293b;border:1px solid #ef4444;border-radius:10px;color:#e2e8f0;font-size:.9rem;">
+  <strong style="color:#fca5a5;">⚠️ 免責事項（発注・製作前の確認）</strong>
+  <p style="margin:6px 0 0;">本ガーバーデータ・配線図は参考設計データです。基板メーカーへ発注する際は、<strong>必ず事前にご自身でガーバービューワー等でピン配列・外形・穴径・配線をご確認のうえ発注してください</strong>。データの不備・製造不良・実装ミス・誤配線（3.3V 専用・5V 厳禁）等による破損や損害について、開発者は一切の責任を負いません（無保証・自己責任 / MIT License 準拠）。</p>
+</div>
+</body></html>

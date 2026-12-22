@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (4K) for M5Atom Echo",
+  "version": "1.4-4K",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "../firmware/m5atom_echo_4k_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

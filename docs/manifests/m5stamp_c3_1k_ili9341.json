@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stamp C3",
+  "version": "1.4-1K-LCD",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "../firmware/m5stamp_c3_1k_ili9341_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

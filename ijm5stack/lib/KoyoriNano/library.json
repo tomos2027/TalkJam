@@ -1,0 +1,7 @@
+{
+  "name": "KoyoriNano",
+  "version": "0.1.0",
+  "description": "Local Japanese UTF-8 to 24 kHz PCM, Koyori-TTS Nano with the Tsukuyomi-chan voice model",
+  "headers": ["KoyoriVoice.h", "koyori.h"],
+  "build": { "srcDir": "src" }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickC",
+  "version": "1.4-1K-LCD",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "../firmware/m5stickc_1k_ili9341_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
