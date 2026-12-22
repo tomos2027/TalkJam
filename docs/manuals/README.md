@@ -1,5 +1,20 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="images/ijm5stack-logo-white-512.png"><img alt="IJM5Stack" src="images/ijm5stack-logo-512.png" height="60"></picture>
 
+> [!NOTE]
+> **このリポジトリは TalkJam です。**
+> M5Stack **Core2** / **M5AtomS3** で動く IJM5Stack 版 IchigoJam BASIC 1.4 に、
+> [Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano) による発話コマンド `TALK` を追加したプロジェクトです。
+> [micutil/IJM5Stack](https://github.com/micutil/IJM5Stack)（IchigoJam BASIC 1.4 互換 ＋ MicJack 内蔵）をベースに、
+> BASIC プログラムから 1 行で音声発話できるようにしました。
+> 音声合成は **完全オフライン（Wi-Fi 不要）** で動作します。
+>
+> 音声合成エンジンは **[Koyori-TTS Nano](https://github.com/yossy79/Koyori-TTS-Nano)**（開発: yossy）、
+> 話者は **つくよみちゃん**（© Rei Yumesaki、本プロジェクトは非公式）の音声モデルを使用しています。
+> ライセンス・利用条件は [README.md](../../README.md) の「📄 ライセンス」を参照してください。
+>
+> **→ メインドキュメント: [README.md](../../README.md)**
+> 以下はベースプロジェクト（IJM5Stack 全機種・全機能）のドキュメントです。
+
 M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボード向けの **IchigoJam BASIC 1.4（MIT ライセンス版）互換ファームウェア**（コミュニティによる非公式移植・拡張プロジェクト）です。
 
 > [!TIP]
