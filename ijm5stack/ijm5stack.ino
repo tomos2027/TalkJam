@@ -305,6 +305,9 @@ void setup() {
 #ifdef IJ_BOARD_ATOM_ECHO
   cfg.fallback_board = m5::board_t::board_M5AtomEcho;
 #endif
+#if defined(IJ_BOARD_ATOM_ECHO) && defined(IJ_HAS_TTS)
+  cfg.internal_mic = false; // mic shares the speaker I2S port on Atom Echo
+#endif
 #ifdef ARDUINO_m5stack_core
   cfg.internal_spk = false; // Use direct LEDC PWM on GPIO 25 for crisp IchigoJam tone/MML
 #endif
@@ -315,6 +318,13 @@ void setup() {
   }
 #endif
 #ifdef IJ_BOARD_ATOM_ECHO
+  // Speaker/mic power routing per the official M5Stack ATOM-ECHO Factory_Test:
+  // G21 LOW (mic path off) and G25 HIGH (speaker path on). Without this the
+  // NS4168 amp stays muted even though I2S is running.
+  pinMode(GPIO_NUM_21, OUTPUT);
+  digitalWrite(GPIO_NUM_21, LOW);
+  pinMode(GPIO_NUM_25, OUTPUT);
+  digitalWrite(GPIO_NUM_25, HIGH);
   // M5Unified auto-detects Atom Lite (128) for Atom Echo and skips fallback_board,
   // leaving M5.Speaker unconfigured. Apply Atom Echo's internal I2S speaker config directly.
   if (!M5.Speaker.isEnabled()) {
@@ -383,7 +393,13 @@ void setup() {
 #if defined(IJ_HAS_TTS)
   ij_tts_init();
   ij_tts_print_terms();
+#if defined(IJ_BOARD_ATOM_ECHO)
+  // PSRAM-less board: the Koyori planes + PCM buffers already take ~73 KB of
+  // internal heap at init time, so a 48 KB task stack would no longer fit.
+  const uint32_t ij_task_stack = 32768;
+#else
   const uint32_t ij_task_stack = 49152;
+#endif
 #else
   const uint32_t ij_task_stack = 16384;
 #endif

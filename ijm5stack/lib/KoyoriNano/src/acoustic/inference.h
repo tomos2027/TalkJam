@@ -12,11 +12,11 @@ static int encode(Example e){
   for(int j=0;j<96;j++){
    float v=embweight[int(x[0])*96+j]+acbias[j];
    for(int k=0;k<17;k++)v+=acweight[j*17+k]*x[k+1];
-   h[0][i][j]=v;
+   hplanes[0][i][j]=v;
   }
  }
  for(int l=0;l<8;l++){
-  auto a=layers[l];auto in=h[l%2];auto dest=h[1-l%2];
+  auto a=layers[l];auto in=hplanes[l%2];auto dest=hplanes[1-l%2];
   for(int i=0;i<e.n;i++){
    float x[96],*y=dest[i];
    for(int j=0;j<96;j++){
@@ -33,7 +33,7 @@ static int encode(Example e){
  }
  int total=0;
  for(int i=0;i<e.n;i++){
-  float u;linear(h[0][i],96,headweight,headweightscale,headbias,&u,1);
+  float u;linear(hplanes[0][i],96,headweight,headweightscale,headbias,&u,1);
   lens[i]=(i==0||i==e.n-1)?22:constrain(int(expf(u*dev[0]+avg[0])+.5f),4,85);
   total+=lens[i];
  }
@@ -44,7 +44,7 @@ static float* frame(int i){
  if(i>=startFrame+lens[ph])startFrame+=lens[ph++];
  if(i==startFrame){
   // frame() is not reentrant; keep this off the small RP2350 stack.
-  static float q[251];linear(h[0][ph],96,headweight,headweightscale,headbias,q,251);
+  static float q[251];linear(hplanes[0][ph],96,headweight,headweightscale,headbias,q,251);
   for(int j=1;j<251;j++)q[j]=q[j]*dev[j]+avg[j];
   for(int k=0;k<5;k++){
    float*x=q+1+50*k;points[k][0]=x[0];points[k][1]=x[1];

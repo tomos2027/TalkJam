@@ -208,7 +208,7 @@ LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替え
 
 ### 3. 音量の確認・変更（`?"MJ VOL"`）
 初期設定ではスピーカー保護のため音量を控えめ（`13`%）にしています。ダイレクトコマンドまたはプログラムから変更できます（設定値は内蔵フラッシュ NVS に保存され、次回起動時も維持されます）：
-- `?"MJ VOL"` : 現在の音量を確認（`0` 〜 `100`、初期値 `13`）
+- `?"MJ VOL"` : 現在の音量を確認（`0` 〜 `100`、初期値 `60`）
 - `?"MJ VOL <0..100>"` : 音量を変更（`0`＝消音、`100`＝最大。例：`?"MJ VOL 50"`）
 - `M5.Speaker` 搭載機（M5Stack Core / Cardputer / Adv）だけでなく、PWM ブザー接続機種（M5StickC Plus / Atom / Stamp 等）でもデューティ比制御により音量調整が有効になります。
 
@@ -509,7 +509,7 @@ arduino-cli compile \
 - `?"MJ UDP <host> <port> <msg>"` / `?"MJ UDP MSG <msg>"`: UDP 送信 / ブロードキャスト送信
 - `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）
 - `?"MJ SVR STOP"` (`?"MJ SERVER STOP"`): Web サーバー（および自動起動した SoftAP）を停止
-- `?"MJ VOL"` / `?"MJ VOL <0..100>"`: サウンド音量確認 / 設定（`0`＝消音、`100`＝最大、初期値 `13`、NVS 保存）
+- `?"MJ VOL"` / `?"MJ VOL <0..100>"`: サウンド音量確認 / 設定（`0`＝消音、`100`＝最大、初期値 `60`、NVS 保存）
 - `?"MJ EXTLCD"` / `?"MJ EXTLCD <0|1|2>"`: 外付け SPI 液晶ドライバ切替（`0`:ILI9341, `1`:ST7796, `2`:ILI9488、NVS 保存）
 - `?"MJ EXTLCDPIN"` / `?"MJ EXTLCDPIN [STD|OUT]"`: 外付け液晶ピン配置の切替（`STD`:標準ピン、`OUT`:`OUT1..OUT5`、NVS 保存）
 - `?"MJ FACES [KBD|GB|GBKEY|OFF]"`: M5Stack FACES パネル切替（NVS 保存）

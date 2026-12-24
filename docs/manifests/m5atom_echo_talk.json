@@ -1,0 +1,16 @@
+{
+  "name": "TalkJam 1.4 TALK (Koyori-TTS Nano) for M5Atom Echo",
+  "version": "1.4-TALK",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "../firmware/m5atom_echo_talk_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

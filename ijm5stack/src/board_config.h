@@ -466,6 +466,18 @@
   #define IJ_UART_RX         25
   #define IJ_BUZZER_PIN      -1
   #define IJ_USE_M5_SPEAKER  1
+#if defined(IJ_HAS_TTS)
+  // TalkJam (Atom Echo): Koyori-TTS Nano plays through the built-in NS4168
+  // I2S speaker (BCK=G19, WS=G33, DATA=G22) plus the speaker power path
+  // G21/G25 (G21=LOW mic off, G25=HIGH amp on; see M5Stack ATOM-ECHO
+  // Factory_Test).  Reserve them so OUT / IN / ANA / PWM cannot disturb
+  // TALK audio.
+  #define IJ_TALK_I2S_PIN0   19
+  #define IJ_TALK_I2S_PIN1   22
+  #define IJ_TALK_I2S_PIN2   33
+  #define IJ_TALK_AMP_PIN0   21
+  #define IJ_TALK_AMP_PIN1   25
+#endif
   static const uint8_t kOutPins[6] = {26, 32, 21, 25, 21, 25}; // Protect I2S speaker G19/G22/G33
   static const uint8_t kInPins[4]  = {26, 32, 21, 25};
   static const uint8_t kAnaPins[6] = {32, 32, 26, 25, 26, 32};

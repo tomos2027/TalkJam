@@ -247,7 +247,7 @@ HELLO       -> HELLO（英語フォールバック）
 - 再生待ち: `M5.Speaker.isPlaying(0) >= 2` の間待機
 - 最終ドレイン: 最大 3 秒待機。タイムアウト時は失敗扱い
 - 既存音の停止: `ij_sound_tone(0)` と `M5.Speaker.stop(0)` を実行
-- 音量: `MJ VOL` と NVS の `vol` を共有。TalkJam の初期値は 27（0〜100）
+- 音量: `MJ VOL` と NVS の `vol` を共有。TalkJam の初期値は 60（0〜100）
 - 発話開始時に `M5.Speaker.setChannelVolume(0, 255)` と現在音量を設定
 
 `BEEP` / `PLAY` は `IJ_USE_M5_SPEAKER=1` により M5.Speaker 経由で鳴ります。
@@ -416,7 +416,7 @@ g++ -std=c++17 -Wall -Wextra -Iijm5stack/src \
 
 ### 音が出ない、または小さい
 
-- `MJ VOL` で音量を確認（初期値 27）
+- `MJ VOL` で音量を確認（初期値 60）
 - `TALK 0` で規約表示のみになっていないか確認
 - Atomic Echo Base の接続と向きを確認
 - `TALK` 実行中は BASIC がブロックされるため、発話完了まで待つ

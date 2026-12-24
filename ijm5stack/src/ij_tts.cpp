@@ -257,6 +257,9 @@ static bool speak_last() {
 
 extern "C" void ij_tts_init(void) {
   if (g_inited) return;
+  // Allocate the Koyori synthesis planes eagerly: on PSRAM-less boards
+  // (M5Atom Echo) the internal heap is too fragmented at first render time.
+  koyori::prealloc();
   if (!alloc_buffers()) {
     Serial.println("[TTS] ERR: buffer allocation failed");
     return;

@@ -1,0 +1,16 @@
+{
+  "name": "TalkJam 1.4 TALK (Koyori-TTS Nano) for M5AtomS3 + Atomic Echo Base",
+  "version": "1.4-TALK",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "../firmware/m5atoms3_talk_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

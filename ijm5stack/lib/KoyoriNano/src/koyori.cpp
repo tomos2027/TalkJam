@@ -34,16 +34,22 @@ static unsigned ptime;
 // small static DRAM budget (e.g. M5Stack Core2) still link.  PSRAM is used
 // when KOYORI_PSRAM_HEAP is set, plain malloc otherwise.  Every element is
 // written before it is read, so heap garbage is harmless.
-static float (*h)[64][96];
-static bool alloc_h(){
- if(h)return true;
+// The two 64x96 planes (~24.5 KB each) are allocated separately so builds
+// without PSRAM (e.g. M5Atom Echo) can still find contiguous blocks in a
+// fragmented internal heap.
+static float (*hplanes[2])[96];
+ static bool alloc_h(){
+ if(hplanes[0]&&hplanes[1])return true;
+ for(int w=0;w<2;w++){
+  if(hplanes[w])continue;
 #ifdef KOYORI_PSRAM_HEAP
- h=(float(*)[64][96])heap_caps_malloc(sizeof(float)*2*64*96,MALLOC_CAP_8BIT|MALLOC_CAP_SPIRAM);
- if(!h)h=(float(*)[64][96])malloc(sizeof(float)*2*64*96);
+  hplanes[w]=(float(*)[96])heap_caps_malloc(sizeof(float)*64*96,MALLOC_CAP_8BIT|MALLOC_CAP_SPIRAM);
+  if(!hplanes[w])hplanes[w]=(float(*)[96])malloc(sizeof(float)*64*96);
 #else
- h=(float(*)[64][96])malloc(sizeof(float)*2*64*96);
+  hplanes[w]=(float(*)[96])malloc(sizeof(float)*64*96);
 #endif
- return h!=nullptr;
+ }
+ return hplanes[0]!=nullptr&&hplanes[1]!=nullptr;
 }
 #include "acoustic/inference.h"
 static koyori::Sink callback;
@@ -71,6 +77,9 @@ static void initAudio(){
 
 koyori::Input koyori::example(int i){
  return i>=0&&i<exampleCount ? examples[i] : Input{nullptr,0};
+}
+void koyori::prealloc(){
+ alloc_h();
 }
 bool koyori::render(Input e,Sink sink,bool realFFT){
  static bool initialized=false;

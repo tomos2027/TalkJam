@@ -277,6 +277,12 @@ static bool is_board_default_pin(int p) {
 static bool is_pin_used_by_talk_audio(int p) {
 #if defined(IJ_TALK_ECHO_BASE)
   return p == 5 || p == 6 || p == 7 || p == 8 || p == 38 || p == 39;
+#elif defined(IJ_TALK_I2S_PIN0)
+  return p == IJ_TALK_I2S_PIN0 || p == IJ_TALK_I2S_PIN1 || p == IJ_TALK_I2S_PIN2
+#ifdef IJ_TALK_AMP_PIN0
+      || p == IJ_TALK_AMP_PIN0 || p == IJ_TALK_AMP_PIN1
+#endif
+      ;
 #elif defined(IJ_TALK_DAC_PIN)
   return p == IJ_TALK_DAC_PIN;
 #else
@@ -340,11 +346,7 @@ static bool is_valid_ana_gpio(int p) {
 static bool g_sound_init = false;
 static int g_sound_freq = 0;
 static bool g_sound_on = false;
-#if defined(IJ_HAS_TTS)
-static int g_sound_vol = 27; // 0..100 (TALK default ~27% -> ~69/255)
-#else
-static int g_sound_vol = 13; // 0..100 (default ~13% -> ~33/255)
-#endif
+static int g_sound_vol = 60; // 0..100 (default 60% -> ~153/255)
 static uint32_t g_last_psg_ms = 0;
 
 static uint32_t g_virtual_led_rgb = 0;
@@ -514,11 +516,7 @@ static bool is_pin_used_by_ir(int p) {
 static void ensure_buzzer_init(void) {
   if (!g_sound_init) {
     if (g_prefs.begin("ichigojam", true)) {
-#ifdef IJ_HAS_TTS
-      const int default_vol = 27;
-#else
-      const int default_vol = 13;
-#endif
+      const int default_vol = 60;
       g_sound_vol = g_prefs.getInt("vol", default_vol);
       if (g_sound_vol < 0) g_sound_vol = 0;
       if (g_sound_vol > 100) g_sound_vol = 100;

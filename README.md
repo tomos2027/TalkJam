@@ -91,7 +91,7 @@ TALK 0                   ' 音声利用条件を USB シリアルへ表示
 > [!NOTE]
 > Core2 のスピーカーは ESP32 内蔵 **8bit DAC** 経由です。Atomic Echo Base（16bit I2S）の
 > atoms3 版に比べ、高域ノイズが乗りやすくなります（発話の明瞭さは実用上問題ありません）。
-> 音量は `?"MJ VOL"` で調整できます（初期値 27）。
+> 音量は `?"MJ VOL"` で調整できます（初期値 60）。
 
 ### ベース（IJM5Stack Core2）との互換性
 
@@ -149,7 +149,7 @@ esptool.py --chip esp32 --port /dev/ttyACM0 --baud 460800 \
 - `ijm5stack/src/ij_tts.cpp`: Koyori 発話、M5.Speaker 出力、ESC 中断、再実行
 - `ijm5stack/src/talk_text.cpp` / `talk_text.h`: 半角カナ・ローマ字変換とチャンク分割
 - `ijm5stack/src/talk.h` / `console/src/talk.h`: TALK HAL ブリッジ
-- `ijm5stack/src/ij_port.cpp`: 音声ピン予約、LEDC 3.x 互換、音量初期値（27）、
+- `ijm5stack/src/ij_port.cpp`: 音声ピン予約、LEDC 3.x 互換、音量初期値（60）、
   **RMT の新ドライバ移行**（WS2812 / IR を `driver/rmt_tx.h` / `driver/rmt_rx.h` で実装）
 - `ijm5stack/src/ij_ble_kbd.cpp`: `IJ_DISABLE_BLE_KBD` 時のスタブ
 - `ijm5stack/lib/KoyoriNano/`: Koyori-TTS Nano 同梱（Core2 は隠れ層バッファを PSRAM から実行時確保）
